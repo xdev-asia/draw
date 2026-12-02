@@ -325,7 +325,8 @@ computer. It works on the public site and in the installed app; not yet in VS Co
   editor's pages never see it. Signing out ends the token on the cloud too.
 
 **How it runs** (`cloud/`): a Cloudflare Worker on `draw.xdev.asia/api/*`, in front of the static site, with D1
-(accounts, sessions, the list of diagrams) and R2 (the diagrams). Sign-in is OpenID Connect with xDev ID: authorization
+(accounts, sessions, the diagrams). Diagram bodies go to R2 when a `BLOBS` bucket is bound, otherwise into D1 in parts
+under its 2 MB row limit. Sign-in is OpenID Connect with xDev ID: authorization
 code with PKCE, as a confidential client whose secret is a Wrangler secret. Sessions are `HttpOnly`, `SameSite=Lax`
 cookies, and writes made with a cookie must come from the site itself.
 
@@ -336,7 +337,7 @@ To run your own:
    ```sh
    cd cloud && npm ci
    npx wrangler d1 create xdev-draw          # put its database_id in wrangler.jsonc
-   npx wrangler r2 bucket create xdev-draw-docs
+   npx wrangler r2 bucket create xdev-draw-docs   # optional; then uncomment r2_buckets in wrangler.jsonc
    npm run migrate
    npx wrangler secret put OIDC_CLIENT_SECRET
    ```

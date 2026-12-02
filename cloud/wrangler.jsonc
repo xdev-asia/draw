@@ -7,8 +7,9 @@
   "compatibility_date": "2026-10-15",
   "routes": [{ "pattern": "draw.xdev.asia/api/*", "zone_name": "xdev.asia" }],
   "workers_dev": false,
-  "d1_databases": [{ "binding": "DB", "database_name": "xdev-draw", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }],
-  "r2_buckets": [{ "binding": "BLOBS", "bucket_name": "xdev-draw-docs" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "xdev-draw", "database_id": "7c872206-8a2b-4427-959f-207db5dd768d", "migrations_dir": "migrations" }],
+  // Diagram bodies are kept in D1 (in parts). With R2 enabled on the account, bind a bucket and they go there instead:
+  // "r2_buckets": [{ "binding": "BLOBS", "bucket_name": "xdev-draw-docs" }],
   "vars": {
     "SITE_ORIGIN": "https://draw.xdev.asia",
     "OIDC_ISSUER": "https://id.xdev.asia/api/auth",

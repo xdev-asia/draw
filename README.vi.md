@@ -299,7 +299,8 @@ bản web công khai và app cài trên máy; VS Code và hub chưa có.
   bao giờ thấy token. Đăng xuất thì token cũng hết hiệu lực trên cloud.
 
 **Cách chạy** (`cloud/`): một Cloudflare Worker trên `draw.xdev.asia/api/*`, đứng trước bản web tĩnh, cùng D1 (tài khoản,
-phiên, danh sách sơ đồ) và R2 (nội dung sơ đồ). Đăng nhập theo OpenID Connect với xDev ID: authorization code có PKCE, là
+phiên, sơ đồ). Nội dung sơ đồ vào R2 khi có bucket `BLOBS`, không thì nằm trong D1, chia thành từng phần dưới giới hạn
+2 MB mỗi dòng. Đăng nhập theo OpenID Connect với xDev ID: authorization code có PKCE, là
 client có secret, secret để trong Wrangler secret. Phiên là cookie `HttpOnly`, `SameSite=Lax`, và mọi thao tác ghi bằng
 cookie phải đến từ chính trang web.
 
@@ -310,7 +311,7 @@ Tự chạy một bản riêng:
    ```sh
    cd cloud && npm ci
    npx wrangler d1 create xdev-draw          # chép database_id vào wrangler.jsonc
-   npx wrangler r2 bucket create xdev-draw-docs
+   npx wrangler r2 bucket create xdev-draw-docs   # tùy chọn; rồi bỏ comment r2_buckets trong wrangler.jsonc
    npm run migrate
    npx wrangler secret put OIDC_CLIENT_SECRET
    ```

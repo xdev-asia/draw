@@ -2,7 +2,8 @@
 
 export interface Env {
   DB: D1Database;
-  BLOBS: R2Bucket;
+  /** Optional: diagram bodies go to R2 when bound, else into D1 (cloud/src/blobs.ts). */
+  BLOBS?: R2Bucket;
   /** The site the editor is served from (https://draw.xdev.asia); writes made with a cookie must come from it. */
   SITE_ORIGIN: string;
   /** xDev ID: https://id.xdev.asia/api/auth */

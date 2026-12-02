@@ -1,3 +1,4 @@
+import { blobs } from './blobs';
 import { HttpError, int, json, now, randomToken, readJson, type Env } from './http';
 import type { Caller } from './auth';
 
@@ -40,6 +41,7 @@ async function usage(env: Env, userId: string): Promise<{ docs: number; bytes: n
 
 export async function handleDocs(req: Request, env: Env, ctx: ExecutionContext, c: Caller, rest: string): Promise<Response> {
   const lim = limits(env);
+  const store = blobs(env);
   // Room for the name and the revision around the document.
   const bodyLimit = lim.docBytes + 4096;
 
@@ -64,7 +66,7 @@ export async function handleDocs(req: Request, env: Env, ctx: ExecutionContext, 
       if (u.bytes + text.length > lim.bytes) throw new HttpError(409, 'quota_bytes', { limit: lim.bytes });
       const id = randomToken(16);
       const key = blobKey(c.userId, id, 1);
-      await env.BLOBS.put(key, text, { httpMetadata: { contentType: 'application/json' } });
+      await store.put(key, text);
       const at = now();
       await env.DB.prepare('INSERT INTO docs (id, user_id, name, rev, blob, size, created_at, updated_at) VALUES (?, ?, ?, 1, ?, ?, ?, ?)')
         .bind(id, c.userId, name, key, text.length, at, at).run();
@@ -81,17 +83,16 @@ export async function handleDocs(req: Request, env: Env, ctx: ExecutionContext, 
 
   if (req.method === 'GET') {
     let current = row;
-    let obj = await env.BLOBS.get(current.blob);
+    let text = await store.get(current.blob);
     // A save swapped the revision between the two reads: read the new one.
-    if (!obj) {
+    if (text === null) {
       const again = await env.DB.prepare('SELECT name, rev, blob, size, updated_at FROM docs WHERE id = ? AND user_id = ?')
         .bind(id, c.userId).first<typeof row>();
       if (!again) throw new HttpError(404, 'not_found');
       current = again;
-      obj = await env.BLOBS.get(current.blob);
-      if (!obj) throw new HttpError(500, 'missing_body');
+      text = await store.get(current.blob);
+      if (text === null) throw new HttpError(500, 'missing_body');
     }
-    const text = await obj.text();
     // The body is already JSON: put it in as it is.
     const head = JSON.stringify({ id, name: current.name, rev: current.rev, size: current.size, updatedAt: current.updated_at });
     return new Response(`${head.slice(0, -1)},"doc":${text}}`, {
@@ -112,18 +113,18 @@ export async function handleDocs(req: Request, env: Env, ctx: ExecutionContext, 
     if (base !== row.rev) throw new HttpError(409, 'conflict', { rev: row.rev, updatedAt: row.updated_at });
     const next = base + 1;
     const key = blobKey(c.userId, id, next);
-    await env.BLOBS.put(key, text, { httpMetadata: { contentType: 'application/json' } });
+    await store.put(key, text);
     const at = now();
     const done = await env.DB.prepare('UPDATE docs SET rev = ?, blob = ?, size = ?, name = COALESCE(?, name), updated_at = ? WHERE id = ? AND user_id = ? AND rev = ?')
       .bind(next, key, text.length, name, at, id, c.userId, base).run();
     if (!done.meta.changes) {
       // Someone else saved first: this body was never the document's.
-      ctx.waitUntil(env.BLOBS.delete(key));
+      ctx.waitUntil(store.delete(key));
       const now2 = await env.DB.prepare('SELECT rev, updated_at FROM docs WHERE id = ? AND user_id = ?').bind(id, c.userId).first<{ rev: number; updated_at: number }>();
       if (!now2) throw new HttpError(404, 'not_found');
       throw new HttpError(409, 'conflict', { rev: now2.rev, updatedAt: now2.updated_at });
     }
-    ctx.waitUntil(env.BLOBS.delete(row.blob));
+    ctx.waitUntil(store.delete(row.blob));
     return json(200, { id, rev: next, size: text.length, updatedAt: at, name: name ?? row.name });
   }
 
@@ -137,7 +138,7 @@ export async function handleDocs(req: Request, env: Env, ctx: ExecutionContext, 
 
   if (req.method === 'DELETE') {
     const gone = await env.DB.prepare('DELETE FROM docs WHERE id = ? AND user_id = ? RETURNING blob').bind(id, c.userId).first<{ blob: string }>();
-    if (gone) ctx.waitUntil(env.BLOBS.delete(gone.blob));
+    if (gone) ctx.waitUntil(store.delete(gone.blob));
     return json(200, { ok: true });
   }
 
