@@ -10,8 +10,12 @@ import { PresetFace } from '../ui/PresetFace';
  * The right-click menu's "Add node" panel: the whole library, searchable, with the last few used on top.
  * Typing filters at once and Enter adds the first match, so adding a node never needs the mouse.
  */
-export function NodePicker({ title, onPick, onBack, onClose }: {
+export function NodePicker({ title, onPick, onBack, onClose, autoFocus = true, showBack = true }: {
   title: string; onPick: (p: Preset) => void; onBack: () => void; onClose: () => void;
+  /** Off when it opened on hover: the keyboard stays in the menu until you reach the panel. */
+  autoFocus?: boolean;
+  /** Only when it stands alone (Tab); as the menu's submenu the menu is right there. */
+  showBack?: boolean;
 }) {
   const tr = useT();
   const lang = useLang((s) => s.lang);
@@ -63,11 +67,11 @@ export function NodePicker({ title, onPick, onBack, onClose }: {
       }}
     >
       <div className="node-picker-head">
-        <IconButton size="sm" icon="arrow-left" label={tr('picker.back')} onClick={onBack} />
+        {showBack && <IconButton size="sm" icon="arrow-left" label={tr('picker.back')} onClick={onBack} />}
         <span className="node-picker-title">{title}</span>
       </div>
       <input
-        className="icon-search" autoFocus placeholder={tr('picker.search')} aria-label={tr('picker.search')} value={q}
+        className="icon-search" autoFocus={autoFocus} placeholder={tr('picker.search')} aria-label={tr('picker.search')} value={q}
         onChange={(e) => setQ(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' && first) {

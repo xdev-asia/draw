@@ -208,6 +208,9 @@ code { font-family: var(--font-mono); }
 .tool-btn.gap-before { margin-left: var(--x-space-2); }
 
 .context-menu { position: absolute; z-index: 20; min-width: 240px; }
+/* "Add node…" as a submenu: the picker beside the menu, lined up with its item (top set inline). */
+.context-flyout { position: absolute; left: calc(100% + 4px); }
+.context-flyout.left { left: auto; right: calc(100% + 4px); }
 /* The right-click "Add node" panel. */
 .node-picker {
   width: 320px; max-width: calc(100vw - 32px); max-height: min(460px, calc(100vh - 120px));
