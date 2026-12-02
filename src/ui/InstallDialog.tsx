@@ -1,8 +1,8 @@
 import { CodeBlock, Dialog, Segmented } from '@xdev-asia/ui';
 import { useState } from 'react';
 import { STATIC } from '../env';
-import { APP_VERSION, versionLabel } from '../version';
-import { useT } from '../i18n';
+import { versionTitle } from '../version';
+import { useLang, useT } from '../i18n';
 
 type Os = 'windows' | 'mac' | 'linux';
 
@@ -11,6 +11,7 @@ const guessOs = (): Os => (/Mac|iPhone|iPad/.test(navigator.platform) ? 'mac' : 
 /** One command per platform that installs xdev-draw to run locally, started at login. */
 export function InstallDialog({ onClose }: { onClose: () => void }) {
   const tr = useT();
+  const lang = useLang((s) => s.lang);
   const [os, setOs] = useState<Os>(guessOs);
   // The deployed copies (a hub, the public site) serve the installers; a local copy points at the one it came
   // from, set at build time (VITE_XDRAW_HOME), else the public site.
@@ -51,7 +52,7 @@ export function InstallDialog({ onClose }: { onClose: () => void }) {
           <p className="hint">{tr('install.portHint')}</p>
         </details>
         <p className="hint">{tr('install.updates')}</p>
-        <p className="hint version-foot">{tr('version.running', { version: versionLabel(APP_VERSION) })}{APP_VERSION.commit ? ` · ${APP_VERSION.commit}` : ''}</p>
+        <p className="hint version-foot">{versionTitle(tr, lang)}</p>
       </div>
     </Dialog>
   );

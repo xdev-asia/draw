@@ -13,7 +13,7 @@ import { THEMES, THEME_IDS, type ThemeId } from '../themes';
 import { InstallDialog } from './InstallDialog';
 import { UpdateDialog } from './UpdateDialog';
 import { useUpdate } from '../update';
-import { versionLabel } from '../version';
+import { APP_VERSION, shortVersion, versionLabel, versionTitle } from '../version';
 
 interface Props {
   theme: { pref: ThemePreference; setPref: (p: ThemePreference) => void; resolved: 'dark' | 'light' };
@@ -85,6 +85,10 @@ export function TopBar({ theme }: Props) {
       <div className="brand">
         <BrandMark size={20} label="" />
         <span>xdev draw</span>
+        {/* The build this page runs; the full line (commit, build date) on hover, versions and updates on click. */}
+        <button type="button" className="version-chip" title={versionTitle(tr, lang)} onClick={() => setInstalling(true)}>
+          {shortVersion(APP_VERSION)}
+        </button>
       </div>
       <input
         className="title-input" value={scene.title} aria-label={tr('top.title')} placeholder={tr('scene.untitled')}

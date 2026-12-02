@@ -67,6 +67,15 @@
   Write-Host "==> Installing into $Dir"
   Stop-XdrawServer
   Start-Sleep -Milliseconds 500
+  # Still held: a copy started from an administrator terminal cannot be stopped from here, and replacing the files
+  # under it would leave the old version answering. Stop before changing anything.
+  $held = @(Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue | ForEach-Object { $_.OwningProcess } | Select-Object -Unique)
+  if ($held) {
+    $p = Get-Process -Id $held[0] -ErrorAction SilentlyContinue
+    Remove-Item $tgz -Force -ErrorAction SilentlyContinue
+    throw ("Port $Port is still in use by $($p.ProcessName) (PID $($held[0])), which could not be stopped; it was probably started from an administrator terminal. " +
+      "Close it (Task Manager, or in an administrator PowerShell: Stop-Process -Id $($held[0]) -Force) and run this again. Nothing was changed.")
+  }
   Remove-Item (Join-Path $Dir 'app') -Recurse -Force -ErrorAction SilentlyContinue
   New-Item -ItemType Directory -Force (Join-Path $Dir 'app') | Out-Null
   tar.exe -xzf $tgz -C (Join-Path $Dir 'app')
@@ -91,11 +100,21 @@
   Write-Host '==> Starting'
   Start-Process wscript.exe -ArgumentList "`"$Launcher`""
   $url = "http://127.0.0.1:$Port/"
+  $running = $null
   for ($i = 0; $i -lt 40; $i++) {
-    try { Invoke-WebRequest "$url`healthz" -UseBasicParsing -TimeoutSec 2 | Out-Null; break } catch { Start-Sleep -Milliseconds 500 }
+    try { $running = Invoke-RestMethod "$url`api/version" -UseBasicParsing -TimeoutSec 2; break } catch { Start-Sleep -Milliseconds 500 }
+  }
+  if (-not $running) {
+    Write-Warning "xdev-draw did not answer at $url. See the log: $log"
+    return
+  }
+  if ($latest -and $latest.build -and $running.build -ne $latest.build) {
+    Write-Warning "Another version (build $($running.build)) answers at $url, not build $($latest.build). Close it and run this again."
+    return
   }
   # An update started by the app: the page that asked for it is already open.
   if (-not $Updating) { Start-Process $url }
-  Write-Host "xdev-draw is running at $url (it starts again each time you sign in)." -ForegroundColor Green
+  $label = if ($running.build) { "$($running.version) (build $($running.build))" } else { $running.version }
+  Write-Host "xdev-draw $label is running at $url (it starts again each time you sign in)." -ForegroundColor Green
   Write-Host "Log: $log"
 }

@@ -3,13 +3,7 @@ import { useEffect, useState } from 'react';
 import { REPO_URL } from '../env';
 import { useLang, useT } from '../i18n';
 import { useUpdate } from '../update';
-import { APP_VERSION, versionLabel, type VersionInfo } from '../version';
-
-const when = (iso: string | null | undefined, lang: string) => {
-  if (!iso) return '';
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleString(lang === 'vi' ? 'vi-VN' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
-};
+import { APP_VERSION, buildDate as when, versionLabel, type VersionInfo } from '../version';
 
 /** "0.1.0 (build 12) · a1b2c3d · 2 Dec 2026, 10:00" */
 function VersionLine({ v }: { v: VersionInfo }) {
