@@ -7,7 +7,10 @@ COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund --legacy-peer-deps
 COPY index.html vite.config.ts tsconfig.json ./
 COPY src ./src
-RUN npx vite build
+# The build has no .git: the build number and commit come in as arguments (vite.config.ts buildInfo).
+ARG XDRAW_BUILD=
+ARG XDRAW_COMMIT=
+RUN XDRAW_BUILD=$XDRAW_BUILD XDRAW_COMMIT=$XDRAW_COMMIT npx vite build
 
 # The local edition people install on their own machine (install.ps1 / install.sh): same UI and server,
 # run in local mode with the CLIs they are signed in to.

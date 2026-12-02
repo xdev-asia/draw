@@ -12,6 +12,7 @@ import { SAMPLE, SAMPLE_EN } from './sample';
 import { specToScene } from './spec';
 import { hadSavedScene, useStore } from './store';
 import { useWorkspace, ws } from './workspace';
+import { watchUpdates } from './update';
 import { AiPanel } from './ui/AiPanel';
 import { Inspector } from './ui/Inspector';
 import { LeftSidebar } from './ui/Palette';
@@ -45,6 +46,8 @@ export function App() {
         if (params.get('embed') === 'vscode') forwardKeysToVsCode();
       }
       await ws.init();
+      // The app installed on this machine: notices when a new version is out, or has been put in place.
+      if (!params.get('embed')) watchUpdates();
       const file = params.get('file');
       if (file) await ws.openFile(file).catch(() => {});
     })();

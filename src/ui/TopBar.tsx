@@ -11,6 +11,9 @@ import { layoutScene } from '../layout';
 import { useStore } from '../store';
 import { THEMES, THEME_IDS, type ThemeId } from '../themes';
 import { InstallDialog } from './InstallDialog';
+import { UpdateDialog } from './UpdateDialog';
+import { useUpdate } from '../update';
+import { versionLabel } from '../version';
 
 interface Props {
   theme: { pref: ThemePreference; setPref: (p: ThemePreference) => void; resolved: 'dark' | 'light' };
@@ -32,6 +35,9 @@ export function TopBar({ theme }: Props) {
   const wsFile = useWorkspace((s) => s.file);
   const wsDirty = useWorkspace((s) => s.dirty);
   const wsAvailable = useWorkspace((s) => s.available);
+  const updateStatus = useUpdate((s) => s.status);
+  const installed = !!updateStatus?.installed;
+  const updateReady = installed && updateStatus!.available && !!updateStatus!.latest;
   const mac = /Mac|iPhone|iPad/.test(navigator.platform);
   const chord = (s: string) => (mac ? s.replace('Ctrl+', '⌘').replace('Shift+', '⇧') : s);
   const exportHere = async (kind: 'svg' | 'png') => {
@@ -145,8 +151,19 @@ export function TopBar({ theme }: Props) {
         options={[{ value: 'vi', label: 'Tiếng Việt' }, { value: 'en', label: 'English' }]}
         onChange={(e) => setLang(e.target.value as 'vi' | 'en')}
       />
-      <IconButton icon="monitor" label={tr('install.open')} onClick={() => setInstalling(true)} />
-      {installing && <InstallDialog onClose={() => setInstalling(false)} />}
+      {installed ? (
+        // The app on this machine: its version and updates, with a dot when a new version is out.
+        <span className="update-wrap">
+          <IconButton
+            icon="monitor" label={updateReady ? tr('update.openAvailable', { version: versionLabel(updateStatus!.latest!) }) : tr('update.open')}
+            onClick={() => setInstalling(true)}
+          />
+          {updateReady && <span className="update-dot" aria-hidden />}
+        </span>
+      ) : (
+        <IconButton icon="monitor" label={tr('install.open')} onClick={() => setInstalling(true)} />
+      )}
+      {installing && (installed ? <UpdateDialog onClose={() => setInstalling(false)} /> : <InstallDialog onClose={() => setInstalling(false)} />)}
       <ThemeSwitch
         variant="icon" value={theme.pref} resolved={theme.resolved} onChange={theme.setPref}
         labels={{ group: tr('theme.group'), system: tr('theme.system'), dark: tr('theme.dark'), light: tr('theme.light'), toDark: tr('theme.toDark'), toLight: tr('theme.toLight') }}

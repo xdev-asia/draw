@@ -236,7 +236,25 @@ app bundle (`/install.ps1`, `/install.sh`, `/download/xdev-draw-local.tar.gz`):
   (Linux). Uninstall: `… | bash -s -- --uninstall`.
 
 Needs Node.js 22.18 or newer. The app runs at http://127.0.0.1:4318 (change with `XDRAW_PORT`) and uses the Claude /
-Codex CLIs signed in on that machine. Run the install command again to update.
+Codex CLIs signed in on that machine.
+
+**Versions and updates.** Every build carries a version: `package.json`'s version plus a build number, the commit count
+of the branch (the same on GitHub Actions, in the hub's image and on a laptop; the dev server shows "dev"), with the
+commit and the build date. The build writes them to `version.json` next to the app, and the screen button in the top
+bar shows them.
+
+The installed app updates itself ([server/update.ts](server/update.ts)):
+- The installer records where it came from in `install.json`. The app checks that site's `version.json` at start
+  (after 20 s) and every 6 hours.
+- When a newer build is out, it runs that site's installer again in update mode: no browser, the download checked
+  against the sha256 in `version.json` (a mismatch changes nothing), the app restarted. On Windows this goes through
+  `wscript`, as the Startup launcher does; under systemd through `systemd-run`, so stopping the service does not stop
+  the update. Its output is in `update.log` next to the app.
+- **Automatic** (the default): updates when no AI run is going, then the page says "Updated to …" with a reload
+  button. Off (Version and updates → "Update automatically"): the page says a new version is out, with **Update now**
+  and a dot on the screen button.
+- Settings live in `settings.json` next to the app folder, so they survive updates. Running the install command again
+  also updates the app; copies installed before updates existed need that once.
 
 ## Drawing folder
 

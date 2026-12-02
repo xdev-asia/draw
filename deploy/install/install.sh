@@ -5,6 +5,7 @@
 #
 # Uninstall:  curl -fsSL https://draw.xdev.asia/install.sh | bash -s -- --uninstall
 # Options (environment): XDRAW_PORT (default 4318), XDRAW_SOURCE (default: the site that served this script)
+# Running it again updates the app; the app does that itself when a new version is out (XDRAW_UPDATE=1).
 #
 # The app runs as you, with the PATH you have now, so it uses the claude and codex CLIs you are
 # signed in to. Nothing needs sudo.
@@ -55,16 +56,33 @@ for cli in claude codex; do
   command -v "$cli" >/dev/null || echo "    note: '$cli' is not on PATH; AI with $cli will not work until it is installed and signed in."
 done
 
-echo "==> Downloading from $SOURCE"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
+# The version on offer, and the download's checksum when the site publishes one (read with node, no jq needed).
+WANT=""
+if curl -fsSL "$SOURCE/version.json?t=$(date +%s)" -o "$TMP/version.json" 2>/dev/null; then
+  echo "==> xdev-draw $("$NODE" -e 'const v=require(process.argv[1]);console.log(`${v.version} (build ${v.build})`)' "$TMP/version.json" 2>/dev/null)"
+  WANT="$("$NODE" -e 'const v=require(process.argv[1]);process.stdout.write((v.download&&v.download.sha256)||"")' "$TMP/version.json" 2>/dev/null || true)"
+fi
+
+echo "==> Downloading from $SOURCE"
 curl -fsSL "$SOURCE/download/xdev-draw-local.tar.gz" -o "$TMP/app.tar.gz"
+if [ -n "$WANT" ]; then
+  if command -v sha256sum >/dev/null; then GOT="$(sha256sum "$TMP/app.tar.gz" | cut -d' ' -f1)"; else GOT="$(shasum -a 256 "$TMP/app.tar.gz" | cut -d' ' -f1)"; fi
+  if [ "$GOT" != "$WANT" ]; then
+    echo "The download does not match its published checksum (got $GOT). Nothing was changed."
+    exit 1
+  fi
+  echo "    checksum ok"
+fi
 
 echo "==> Installing into $DIR"
 stop_service
 rm -rf "$DIR/app"
 mkdir -p "$DIR/app"
 tar -xzf "$TMP/app.tar.gz" -C "$DIR/app"
+# Where updates come from (read by the app, server/update.ts).
+"$NODE" -e 'require("fs").writeFileSync(process.argv[1], JSON.stringify({ source: process.argv[2], installedAt: new Date().toISOString() }, null, 1))' "$DIR/app/install.json" "$SOURCE"
 
 # The service gets today's PATH so it finds node, claude and codex the way this shell does.
 SVC_PATH="$PATH"
@@ -120,6 +138,9 @@ fi
 URL="http://127.0.0.1:$PORT/"
 echo "==> Starting"
 for _ in $(seq 1 40); do curl -fs "${URL}healthz" >/dev/null 2>&1 && break; sleep 0.5; done
-if [ "$OS" = "Darwin" ]; then open "$URL"; else (xdg-open "$URL" >/dev/null 2>&1 || true); fi
+# An update started by the app (XDRAW_UPDATE=1): the page that asked for it is already open.
+if [ -z "${XDRAW_UPDATE:-}" ]; then
+  if [ "$OS" = "Darwin" ]; then open "$URL"; else (xdg-open "$URL" >/dev/null 2>&1 || true); fi
+fi
 echo "xdev-draw is running at $URL (it starts again each time you log in)."
 if [ "$OS" = "Darwin" ]; then echo "Log: $DIR/server.log"; else echo "Log: journalctl --user -u xdev-draw"; fi

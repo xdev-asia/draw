@@ -217,7 +217,23 @@ Nút màn hình ở thanh trên cùng mở hướng dẫn. Bản web công khai 
   Gỡ: `… | bash -s -- --uninstall`.
 
 Cần Node.js 22.18 trở lên. App chạy ở http://127.0.0.1:4318 (đổi bằng `XDRAW_PORT`), dùng Claude/Codex CLI đã đăng nhập trên
-máy đó. Chạy lại lệnh cài để cập nhật.
+máy đó.
+
+**Phiên bản và cập nhật.** Mỗi bản build có số phiên bản: version trong `package.json` cộng số build là số commit của nhánh
+(giống nhau dù build trên GitHub Actions, trong image của hub hay trên laptop; dev server hiện "dev"), kèm commit và ngày
+build. Bản build ghi các thông tin này vào `version.json` cạnh app; nút màn hình ở thanh trên cùng hiện chúng.
+
+Bản cài trên máy tự cập nhật ([server/update.ts](server/update.ts)):
+- Bộ cài ghi nguồn cài vào `install.json`. App kiểm tra `version.json` của nguồn đó lúc khởi động (sau 20 giây) và mỗi 6 giờ.
+- Có bản build mới hơn thì chạy lại bộ cài của nguồn đó ở chế độ cập nhật: không mở trình duyệt, gói tải về được đối chiếu
+  sha256 trong `version.json` (không khớp thì không đổi gì), rồi khởi động lại app. Trên Windows chạy qua `wscript` như
+  launcher trong Startup; dưới systemd qua `systemd-run`, để dừng service không dừng luôn bản cập nhật. Log ở `update.log`
+  cạnh app.
+- **Tự động** (mặc định): cập nhật khi không có lượt AI nào đang chạy, rồi trang báo "Đã cập nhật lên …" kèm nút tải lại.
+  Tắt (Phiên bản và cập nhật → "Tự động cập nhật"): trang báo có bản mới, có nút **Cập nhật ngay** và chấm báo trên nút
+  màn hình.
+- Thiết lập nằm ở `settings.json` cạnh thư mục app nên giữ nguyên qua các lần cập nhật. Chạy lại lệnh cài cũng là cập nhật;
+  bản cài từ trước khi có tính năng này cần chạy lại lệnh cài một lần.
 
 ## Thư mục làm việc
 

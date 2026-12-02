@@ -14,7 +14,7 @@
     "agent:autostart:remove": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/agent-autostart.ps1 -Remove",
     "build:vscode": "vite build && node scripts/build-vscode.mjs",
     "build:pages": "node scripts/build-pages.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && node --disable-warning=ExperimentalWarning scripts/check-strip.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.1.0",

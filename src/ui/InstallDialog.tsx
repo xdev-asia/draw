@@ -1,6 +1,7 @@
 import { CodeBlock, Dialog, Segmented } from '@xdev-asia/ui';
 import { useState } from 'react';
 import { STATIC } from '../env';
+import { APP_VERSION, versionLabel } from '../version';
 import { useT } from '../i18n';
 
 type Os = 'windows' | 'mac' | 'linux';
@@ -49,6 +50,8 @@ export function InstallDialog({ onClose }: { onClose: () => void }) {
           <CodeBlock code={remove} language={win ? 'PowerShell' : 'Terminal'} labels={labels} />
           <p className="hint">{tr('install.portHint')}</p>
         </details>
+        <p className="hint">{tr('install.updates')}</p>
+        <p className="hint version-foot">{tr('version.running', { version: versionLabel(APP_VERSION) })}{APP_VERSION.commit ? ` · ${APP_VERSION.commit}` : ''}</p>
       </div>
     </Dialog>
   );

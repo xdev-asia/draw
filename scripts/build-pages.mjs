@@ -5,6 +5,7 @@
 //
 // Output: dist/ (the Pages artifact). The workflow passes the URL and path GitHub Pages reports.
 import { execSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -34,7 +35,14 @@ execSync(`npm install --no-audit --no-fund --no-package-lock ws@${ws}`, { cwd: a
 vite({ VITE_XDRAW_STATIC: '1', XDRAW_BASE: base });
 const dist = join(root, 'dist');
 mkdirSync(join(dist, 'download'), { recursive: true });
-execSync(`tar -czf "${join(dist, 'download', 'xdev-draw-local.tar.gz')}" .`, { cwd: app, stdio: 'inherit' });
+const tgz = join(dist, 'download', 'xdev-draw-local.tar.gz');
+execSync(`tar -czf "${tgz}" .`, { cwd: app, stdio: 'inherit' });
+// version.json is what installed copies check for updates: it also names the download's checksum,
+// which the installers verify before replacing anything.
+const bytes = readFileSync(tgz);
+const version = JSON.parse(readFileSync(join(dist, 'version.json'), 'utf8'));
+version.download = { sha256: createHash('sha256').update(bytes).digest('hex'), size: bytes.length };
+writeFileSync(join(dist, 'version.json'), JSON.stringify(version, null, 1) + '\n');
 
 // 3. The installers, downloading from this site (they name the public site by default; a fork's site differs).
 for (const f of ['install.ps1', 'install.sh']) {
@@ -42,4 +50,4 @@ for (const f of ['install.ps1', 'install.sh']) {
 }
 // Serve files as they are (no Jekyll on Pages).
 writeFileSync(join(dist, '.nojekyll'), '');
-console.log(`Built the public site for ${home}/`);
+console.log(`Built the public site for ${home}/ · xdev-draw ${version.version} (build ${version.build ?? 'dev'})`);

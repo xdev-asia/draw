@@ -10,6 +10,7 @@ import { batchLogs } from './logbatch.ts';
 import { OFFLINE, agentProviders, agentRun, agentStatus, agentTts, attachHub } from './hub.ts';
 import { loadSkills } from './skills.ts';
 import { TtsError, ensureEngine, ensureVoice, findVoice, installedVoiceCount, synthesize, ttsInfo } from './tts.ts';
+import { Updater } from './update.ts';
 import { WsError, browse, closeWorkspace, findDiagrams, list, makeFolder, openWorkspace, readFileIn, workspaceRoot, writeFileIn } from './workspace.ts';
 
 /**
@@ -27,6 +28,7 @@ const APP_ROOT = process.env.XDRAW_ROOT ?? join(dirname(fileURLToPath(import.met
 const DIST = join(APP_ROOT, 'dist');
 /** The local edition and its installers, put next to the server by the Dockerfile. */
 const INSTALL = join(APP_ROOT, 'install-files');
+const updater = new Updater(APP_ROOT, PORT);
 const INSTALL_FILES: Record<string, [string, string]> = {
   '/install.ps1': ['install.ps1', 'text/plain; charset=utf-8'],
   '/install.sh': ['install.sh', 'text/x-shellscript; charset=utf-8'],
@@ -125,7 +127,14 @@ async function readBody(req: IncomingMessage, lang: Lang): Promise<any> {
  * The answer is a stream of JSON lines: `log` events while the CLI works (for the terminal panel),
  * then one `result` or `error` line.
  */
+/** AI runs going on now: an automatic update waits for none. */
+let activeJobs = 0;
+
 async function runJob(req: IncomingMessage, res: ServerResponse, lang: Lang, job: Job, finish: (raw: string, ms: number) => unknown) {
+  activeJobs++;
+  res.on('close', () => {
+    activeJobs = Math.max(0, activeJobs - 1);
+  });
   const abort = new AbortController();
   res.on('close', () => {
     if (!res.writableEnded) abort.abort();
@@ -328,6 +337,20 @@ const server = createServer(async (req, res) => {
     if (url === '/api/generate' && req.method === 'POST') return await handleGenerate(req, res, lang);
     if (url === '/api/icon' && req.method === 'POST') return await handleIcon(req, res, lang);
     if (url === '/api/translate' && req.method === 'POST') return await handleTranslate(req, res, lang);
+    if (url === '/api/version' && req.method === 'GET') return json(res, 200, updater.current);
+    // Updates are for a copy installed on this machine; a hub is updated by redeploying it.
+    if (url === '/api/update' || url.startsWith('/api/update/')) {
+      if (HUB) return json(res, 404, { error: 'not found' });
+      if (url === '/api/update' && req.method === 'GET') return json(res, 200, await updater.check(/(^|&)force=1(&|$)/.test(query)));
+      if (req.method !== 'POST' || !JSON_TYPE.test(req.headers['content-type'] ?? '')) return json(res, 415, { error: msg(lang, 'needJson') });
+      if (!updater.installed) return json(res, 409, { error: 'not an installed copy' });
+      if (url === '/api/update/apply') return json(res, 200, updater.apply());
+      if (url === '/api/update/settings') {
+        const body = await readBody(req, lang);
+        if (typeof body?.auto === 'boolean') updater.setAuto(body.auto);
+        return json(res, 200, updater.status());
+      }
+    }
     if (url.startsWith('/api/')) return json(res, 404, { error: 'not found' });
     if (req.method === 'GET') return await serveStatic(req, res, lang);
     json(res, 405, { error: 'method not allowed' });
@@ -341,5 +364,8 @@ const server = createServer(async (req, res) => {
 if (HUB) attachHub(server, AGENT_TOKEN);
 
 server.listen(PORT, HOST, () => {
-  console.log(`xdev-draw ${HUB ? 'hub' : 'local'}: http://${HOST}:${PORT}`);
+  const v = updater.current;
+  console.log(`xdev-draw ${v.version}${v.build === null ? ' (dev)' : ` (build ${v.build})`} ${HUB ? 'hub' : 'local'}: http://${HOST}:${PORT}`);
+  // A copy installed by install.ps1 / install.sh looks for updates where it came from.
+  if (!HUB) updater.start(() => activeJobs > 0);
 });
