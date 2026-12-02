@@ -1,6 +1,6 @@
 import { extractJson, type Provider } from './ai.ts';
 import { msg, type Lang, type MsgKey } from './i18n.ts';
-import { EXPLORE, FLOWS_SYSTEM, ICON_SYSTEM, TRANSLATE_SYSTEM, buildSystemPrompt, buildUserPrompt, iconUserPrompt, translateUserPrompt, type Mode } from './prompt.ts';
+import { EXPLORE, ICON_SYSTEM, TRANSLATE_SYSTEM, buildSystemPrompt, buildUserPrompt, flowsSystem, iconUserPrompt, translateUserPrompt, type Mode } from './prompt.ts';
 import { loadSkills } from './skills.ts';
 
 /** One CLI run, everything decided: what the local server runs itself or sends to the agent. */
@@ -69,7 +69,7 @@ export async function prepareJob(body: any, lang: Lang, folder?: string | null):
       effort: effort(body.effort),
       images: images.length ? images : undefined,
       explore,
-      system: mode === 'flows' ? FLOWS_SYSTEM : buildSystemPrompt(skills, mode) + (explore ? `\n\n${EXPLORE}` : ''),
+      system: mode === 'flows' ? flowsSystem(skills) : buildSystemPrompt(skills, mode) + (explore ? `\n\n${EXPLORE}` : ''),
       prompt: mode === 'flows'
         ? `CURRENT DIAGRAM:\n${JSON.stringify(body.current)}${request ? `\n\nREQUEST:\n${request}` : ''}`
         : buildUserPrompt(request, body.current ?? null, mode, images.length > 0),

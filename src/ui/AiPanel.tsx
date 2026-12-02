@@ -76,6 +76,9 @@ function loadPrefs(): Prefs {
   }
 }
 
+/** The skills turned on in the AI panel (empty until the panel has saved a choice), for other AI calls. */
+export const enabledSkills = (): string[] => loadPrefs().skills ?? [];
+
 const roleVerb = (tr: T, r: Role) => (r === 'draw' ? tr('ai.roleDraw') : r === 'review' ? tr('ai.roleReview') : tr('ai.roleImport'));
 
 /** The public web build has no server to run the CLIs: say what still works and how to get AI. */

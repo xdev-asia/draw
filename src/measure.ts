@@ -7,6 +7,10 @@ export const FONT = {
   note: { css: `400 12px ${SANS}`, size: 12, weight: 400, family: SANS, line: 17, track: 0 },
   edge: { css: `400 10.5px ${MONO}`, size: 10.5, weight: 400, family: MONO, line: 14, track: 0 },
   title: { css: `600 19px ${SANS}`, size: 19, weight: 600, family: SANS, line: 24, track: 0 },
+  /** The line under the title: the kind of diagram and its scope. */
+  subtitle: { css: `500 12px ${MONO}`, size: 12, weight: 500, family: MONO, line: 16, track: 0 },
+  /** The numbered steps and the key under the diagram. */
+  key: { css: `400 12px ${SANS}`, size: 12, weight: 400, family: SANS, line: 16, track: 0 },
 } as const;
 export interface FontSpec {
   css: string;

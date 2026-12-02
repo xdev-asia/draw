@@ -34,6 +34,7 @@ const FORMAT = `## Diagram format
 
 {
   "title": string,                 // specific to this system, at most 60 characters
+  "subtitle"?: string,             // the kind of diagram and its scope: "Container view · Checkout", at most 60 characters
   "direction": "RIGHT" | "DOWN",   // the main reading direction of the flow
   "nodes": Node[],
   "edges": Edge[]
@@ -46,7 +47,8 @@ Node = {
   "detail"?: string,   // technology, protocol or responsibility, at most 40 characters
   "icon"?: string,     // optional override, one of the icon names below
   "parent"?: string,   // id of a "group" node that contains this node
-  "tone"?: "accent" | "warn" | "muted"
+  "tone"?: "accent" | "warn" | "muted",
+  "style"?: "dashed"   // groups only: a trust boundary, or a part that is planned and not built yet
 }
 
 Edge = {
@@ -64,6 +66,7 @@ Kinds:
 - group: a boundary such as a VPC, a domain, a cluster or a trust zone. Groups contain other nodes
   through "parent" and may nest at most two levels deep. A group has a label but no detail. A group shows
   no icon unless you set one, which then sits beside its label: "x-vpc", "x-region", "x-subnet" or "x-cluster".
+  A group drawn with "style": "dashed" reads as a trust boundary or as planned work; leave the style out otherwise.
 - note: a short annotation (at most 120 characters in "label"). Connect it to the node it explains
   with an edge. Edges that touch a note render as a dotted line without an arrow.
 
@@ -209,6 +212,17 @@ Rules:
 - Notes say what happens at that step ("validates the cart", "publishes order.created"), not the names
   of the two nodes. Leave the note out when the edge label already says it.
 - "say" is what a presenter says aloud at that step: one or two plain spoken sentences, at most 160 characters,\n  in the language of the diagram's labels. It explains what happens and why it matters ("The gateway checks\n  the token and the rate limit before anything reaches checkout."). No markdown, no emoji, no lists; it is\n  shown as a subtitle and read by a speech synthesiser, so spell out symbols and avoid arrows.\n- Do not repeat the same flow under two names.`;
+/**
+ * The flows prompt, told which kind of diagram it walks through: an interaction flow numbers its steps in the edge
+ * labels, a threat model walks the data across boundaries, and so on.
+ */
+export function flowsSystem(skills: Skill[]): string {
+  const kinds = skills.filter((s) => s.kind === 'diagram');
+  if (!kinds.length) return FLOWS_SYSTEM;
+  const parts = kinds.map((s) => `### Skill: ${s.title}\n\n${s.body}`);
+  return `${FLOWS_SYSTEM}\n\n## How the diagram was drawn\n\nThe diagram follows the skills below. Plan the walkthroughs in their spirit; when edge labels carry step numbers ("1 · …", "2a · …"), a flow follows those numbers in order.\n\n${parts.join('\n\n')}`;
+}
+
 /** Run flow's spoken lines, in another language. */
 export const TRANSLATE_SYSTEM = `You translate the lines a presenter says while walking an audience through a system-design diagram.
 You do not chat and you do not use tools.

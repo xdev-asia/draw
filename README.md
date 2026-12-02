@@ -120,6 +120,25 @@ npm run agent:autostart:remove   # removes it and stops the agent
 Each skill is a folder in `skills/` holding a `SKILL.md`. Its text is added to the system prompt when the skill is turned
 on in the AI panel. Edits apply from the next drawing, no restart needed.
 
+The skills that ship cover the diagrams a solution architect draws most:
+
+| Skill | Draws |
+|---|---|
+| C4 context | your system in the middle, its users and the systems around it |
+| System architecture | containers: clients, entry point, services, data, external systems |
+| Deployment & infrastructure | regions, VPCs, subnets, clusters, managed services, network paths |
+| Data flow | sources through ingestion and processing to storage and consumers |
+| Interaction flow | one scenario as numbered steps (C4 dynamic); "Make a flow from numbered labels" turns it into a Run flow |
+| Event-driven | producers, topics, consumers, dead-letter queues, outbox, sagas, ordering |
+| Integration landscape | every system as one box and how each pair integrates (API, events, files, ETL) |
+| Network & security zones | internet, DMZ, app, data and management zones; firewalls, CIDRs, open ports |
+| HA & disaster recovery | sites side by side, standby capacity, replication and lag, failover, RTO/RPO |
+| Migration & transition | one transition state: legacy and target, the traffic split, data sync, rollback |
+| Threat model | a DFD with dashed trust boundaries and the top STRIDE threats as notes |
+| Human touch, Review-ready, Clean layout | how to draw: no generated look, what reviewers ask, an order the layout reads well |
+
+When flows are suggested by the AI, the diagram skills that are on tell it what kind of walkthrough fits.
+
 ```
 ---
 title: Name shown in the app
@@ -159,6 +178,22 @@ The visual style (colours, strokes) lives in `src/themes.ts`; node shapes in `sr
   to the AI panel. Ctrl+V pastes a screenshot or text.
 - AI panel, "Review an existing diagram": drop images or PDFs of a diagram drawn elsewhere. The AI lists the design
   problems and redraws it as an editable diagram on a new page.
+
+## Reading a diagram: numbered steps, key, subtitle
+
+What reference architectures (AWS, Azure, Google) and C4 diagrams do so a picture reads on its own, in exports too:
+- **Numbered steps:** # next to a flow (Design tab with nothing selected) puts a numbered circle on each of its
+  connections and lists the steps under the diagram ("3 Kong → Checkout API · validates the token"). # on the
+  "Automatic" flow saves it first. Edge labels that start with their number ("1 · POST /orders", "2, 4 · reserve,
+  commit", "3a · …") become a flow with **Make a flow from numbered labels**.
+- **Key:** "Show a key of the notation in use" lists only what the page uses: direct and asynchronous arrows, external
+  systems, dashed boundaries, focus, risk, context, notes.
+- **Subtitle:** the kind of diagram and its scope under the title ("Container view · Checkout"). The AI fills it in.
+- **Trust boundaries:** the AI can draw a group dashed, for a trust boundary or a planned part; the threat-model skill
+  does.
+- **Not by colour alone:** a risk has a heavier border and a "!" marker; Paper's warning colour is a crimson that stays
+  apart from the orange accent for red-green colour blindness, and group borders reach 3:1 contrast in every theme.
+  Outermost groups get a faint wash so the regions of a page read at a glance.
 
 ## Run flow
 

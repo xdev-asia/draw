@@ -7,8 +7,11 @@ import { NODE_KINDS, isDecoration, type Arrow, type Flow, type Direction, type N
 /** The diagram as the AI sees it: content and structure, no geometry. */
 export interface Spec {
   title: string;
+  /** The kind of diagram and its scope ("Container view · Checkout"). */
+  subtitle?: string;
   direction: Direction;
-  nodes: { id: string; kind: NodeKind; label: string; detail?: string; icon?: string; parent?: string; tone?: Tone }[];
+  /** `style: "dashed"` on a group: a trust boundary, or a part that is planned and not built yet. */
+  nodes: { id: string; kind: NodeKind; label: string; detail?: string; icon?: string; parent?: string; tone?: Tone; style?: 'dashed' }[];
   edges: { from: string; to: string; label?: string; style?: 'solid' | 'dashed'; arrow?: Arrow }[];
 }
 
@@ -34,6 +37,7 @@ export function normalizeSpec(raw: any): Spec {
       icon: typeof r.icon === 'string' && resolveIcon(r.icon) ? r.icon : undefined,
       parent: str(r.parent, 64) || undefined,
       tone,
+      style: kind === 'group' && r.style === 'dashed' ? 'dashed' : undefined,
     });
   }
   if (!nodes.length) throw new Error(t('err.aiEmpty'));
@@ -75,6 +79,7 @@ export function normalizeSpec(raw: any): Spec {
 
   return {
     title: str(raw.title, 90) || t('scene.defaultTitle'),
+    subtitle: str(raw.subtitle, 90) || undefined,
     direction: raw.direction === 'DOWN' ? 'DOWN' : 'RIGHT',
     nodes,
     edges,
@@ -86,6 +91,7 @@ export function sceneToSpec(scene: Scene): Spec {
   const keep = new Set(scene.nodes.filter((n) => !isDecoration(n)).map((n) => n.id));
   return {
     title: scene.title,
+    ...(scene.subtitle ? { subtitle: scene.subtitle } : {}),
     direction: scene.direction,
     nodes: scene.nodes.filter((n) => keep.has(n.id)).map((n) => ({
       id: n.id, kind: n.kind, label: n.label,
@@ -93,6 +99,7 @@ export function sceneToSpec(scene: Scene): Spec {
       ...(n.icon ? { icon: n.icon } : {}),
       ...(n.parent && keep.has(n.parent) ? { parent: n.parent } : {}),
       ...(n.tone ? { tone: n.tone } : {}),
+      ...(n.kind === 'group' && n.border === 'dashed' ? { style: 'dashed' as const } : {}),
     })),
     edges: scene.edges.filter((e) => e.from && e.to && keep.has(e.from) && keep.has(e.to)).map((e) => ({
       from: e.from!, to: e.to!,
@@ -119,11 +126,13 @@ export async function specToScene(spec: Spec, base: Pick<Scene, 'theme' | 'showT
     !!prev && spec.direction === prev.direction && spec.nodes.length === prevMeaning.length &&
     spec.nodes.every((n) => old.has(n.id) && old.get(n.id)!.parent === n.parent && old.get(n.id)!.kind === n.kind);
 
-  const nodes: SNode[] = spec.nodes.map((n) => {
+  const nodes: SNode[] = spec.nodes.map(({ style, ...n }) => {
     const o = old.get(n.id);
     // The AI never sees or sets the look, so a node it keeps keeps the user's shape, colour, border and logo.
-    const look = o ? { shape: o.shape, color: o.color, iconColor: o.iconColor, border: o.border, image: o.image, glyph: o.glyph, icon: n.icon ?? o.icon, fontSize: o.fontSize, align: o.align, opacity: o.opacity, locked: o.locked, hidden: o.hidden } : {};
-    return { ...n, ...look, x: o?.x ?? 0, y: o?.y ?? 0, w: o?.w ?? 0, h: o?.h ?? 0 };
+    // The one exception: a dashed group (a trust boundary, a planned part) is meaning, so the AI may set it.
+    const border = n.kind === 'group' ? (style === 'dashed' ? 'dashed' : o?.border === 'dashed' ? undefined : o?.border) : o?.border;
+    const look = o ? { shape: o.shape, color: o.color, iconColor: o.iconColor, image: o.image, glyph: o.glyph, icon: n.icon ?? o.icon, fontSize: o.fontSize, align: o.align, opacity: o.opacity, locked: o.locked, hidden: o.hidden } : {};
+    return { ...n, ...look, ...(border ? { border } : {}), x: o?.x ?? 0, y: o?.y ?? 0, w: o?.w ?? 0, h: o?.h ?? 0 };
   });
   const edges: SEdge[] = spec.edges.map((e, i) => {
     const o = oldEdges.get(`${e.from}\u0000${e.to}`);
@@ -137,11 +146,16 @@ export async function specToScene(spec: Spec, base: Pick<Scene, 'theme' | 'showT
       labelAt: sameShape && o && o.label === e.label ? o.labelAt : undefined,
     };
   });
-  const scene: Scene = { title: spec.title, direction: spec.direction, theme: base.theme, showTitle: base.showTitle, nodes, edges };
+  const scene: Scene = {
+    title: spec.title, direction: spec.direction, theme: base.theme, showTitle: base.showTitle, nodes, edges,
+    // The page's own settings survive an AI edit; the subtitle is the AI's to set, else it stays.
+    ...(spec.subtitle || prev?.subtitle ? { subtitle: spec.subtitle ?? prev?.subtitle } : {}),
+    ...(prev?.legend ? { legend: true } : {}),
+  };
 
   const keepDecor = (s0: Scene): Scene => {
     // Flows survive an edit as far as their connections do (an edge between the same two nodes keeps its id).
-    const s = prev?.flows?.length ? withFlows(s0, prev.flows, decorEdges.map((e) => e.id)) : s0;
+    const s = prev?.flows?.length ? withFlows(s0, prev.flows, decorEdges.map((e) => e.id), prev.numbered) : s0;
     if (!decor.length && !decorEdges.length) return s;
     const ids = new Set([...s.nodes.map((n) => n.id), ...decorIds]);
     return {
@@ -163,8 +177,10 @@ export async function specToScene(spec: Spec, base: Pick<Scene, 'theme' | 'showT
   });
 }
 
-function withFlows(scene: Scene, flows: Flow[], extraEdgeIds: string[]): Scene {
+function withFlows(scene: Scene, flows: Flow[], extraEdgeIds: string[], numbered?: string): Scene {
   const ids = new Set([...scene.edges.map((e) => e.id), ...extraEdgeIds]);
   const kept = flows.map((f) => ({ ...f, steps: f.steps.filter((s) => ids.has(s.edge)) })).filter((f) => f.steps.length);
-  return kept.length ? { ...scene, flows: kept } : scene;
+  if (!kept.length) return scene;
+  // The numbered flow stays numbered while it survives the edit.
+  return { ...scene, flows: kept, ...(numbered && kept.some((f) => f.id === numbered) ? { numbered } : {}) };
 }

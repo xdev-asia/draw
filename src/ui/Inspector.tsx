@@ -63,7 +63,12 @@ export function Inspector() {
     <div className="panel-body">
       <h2 className="panel-title">{tr('inspector.page')}</h2>
       <Field label={tr('inspector.title')} value={scene.title} {...snapshotOnFocus} onChange={(e) => apply((s) => ({ ...s, title: e.target.value }), false)} />
+      <Field
+        label={tr('inspector.subtitle')} hint={tr('inspector.subtitleHint')} value={scene.subtitle ?? ''} {...snapshotOnFocus}
+        onChange={(e) => apply((s) => ({ ...s, subtitle: e.target.value || undefined }), false)}
+      />
       <Checkbox label={tr('inspector.showTitle')} checked={scene.showTitle} onChange={(e) => apply((s) => ({ ...s, showTitle: e.target.checked }))} />
+      <Checkbox label={tr('inspector.legend')} checked={!!scene.legend} onChange={(e) => apply((s) => ({ ...s, legend: e.target.checked || undefined }))} />
       <Select
         label={tr('inspector.direction')} hint={tr('inspector.directionHint')} value={scene.direction}
         options={[{ value: 'RIGHT', label: tr('inspector.dirRight') }, { value: 'DOWN', label: tr('inspector.dirDown') }]}

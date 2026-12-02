@@ -8,6 +8,7 @@ import { nodeMap, uid, type Flow, type FlowStep } from '../model';
 import { stepLine } from '../editor/FlowPlayer';
 import { sceneToSpec } from '../spec';
 import { useStore } from '../store';
+import { enabledSkills } from './AiPanel';
 
 const setFlows = (fn: (flows: Flow[]) => Flow[]) => useStore.getState().apply((s) => ({ ...s, flows: fn(s.flows ?? []) }));
 
@@ -21,6 +22,26 @@ export function saveSelectionAsFlow(name: string): string | null {
   return id;
 }
 
+/**
+ * Steps read from edge labels that start with their number ("1 · POST /orders", "3a · …", "2, 5 · reserve, commit"),
+ * as the interaction-flow skill writes them, in number order. Null with fewer than two.
+ */
+export function stepsFromLabels(edges: { id: string; label?: string; from?: string; to?: string }[]): FlowStep[] | null {
+  const lead = /^\s*((?:\d{1,2}[a-z]?\s*[,&+]\s*)*\d{1,2}[a-z]?)\s*[·.:)\-–]\s*/i;
+  const found: { n: number; sub: string; edge: string }[] = [];
+  for (const e of edges) {
+    if (!e.from || !e.to || !e.label) continue;
+    const m = lead.exec(e.label);
+    if (!m) continue;
+    for (const tok of m[1].split(/[,&+]/)) {
+      const p = /^\s*(\d{1,2})([a-z]?)\s*$/i.exec(tok);
+      if (p) found.push({ n: Number(p[1]), sub: p[2].toLowerCase(), edge: e.id });
+    }
+  }
+  found.sort((a, b) => a.n - b.n || a.sub.localeCompare(b.sub));
+  return found.length >= 2 ? found.map((f) => ({ edge: f.edge })) : null;
+}
+
 /** Flows on this page: play one, rename it, delete it, or let the AI propose a few. */
 export function FlowsSection() {
   const tr = useT();
@@ -31,13 +52,18 @@ export function FlowsSection() {
   const abort = useRef<AbortController | null>(null);
   const flows = scene.flows ?? [];
   const auto = autoFlow(scene);
+  // Offered while no flow already walks exactly those numbered connections.
+  const numberedLabels = stepsFromLabels(scene.edges);
+  const sig = (steps: FlowStep[]) => steps.map((s) => s.edge).join(' ');
+  const fromLabels = numberedLabels && !flows.some((f) => sig(f.steps) === sig(numberedLabels)) ? numberedLabels : null;
 
   const suggest = async () => {
     const ctl = new AbortController();
     abort.current = ctl;
     setBusy(true);
     try {
-      const res = await suggestFlows({ ...preferredProvider(), prompt: '', skills: [], current: sceneToSpec(scene) }, ctl.signal);
+      // The diagram's kind (an interaction flow, a threat model…) shapes which walkthroughs make sense.
+      const res = await suggestFlows({ ...preferredProvider(), prompt: '', skills: enabledSkills(), current: sceneToSpec(scene) }, ctl.signal);
       const edges = useStore.getState().scene.edges;
       const made: Flow[] = [];
       for (const f of res.flows) {
@@ -79,8 +105,26 @@ export function FlowsSection() {
         </button>
       )}
       <span className="flow-steps">{tr('flow.steps', { n: liveSteps(scene, f).length })}</span>
+      {/* Numbered on the diagram and listed under it, in exports too. The automatic flow is saved first. */}
+      <IconButton
+        size="sm" icon="hash" className={!isAuto && scene.numbered === f.id ? 'is-on' : undefined} aria-pressed={!isAuto && scene.numbered === f.id}
+        label={tr(!isAuto && scene.numbered === f.id ? 'flow.numberOff' : 'flow.number', { name: isAuto ? tr('flow.auto') : f.name })}
+        onClick={() => {
+          if (isAuto) {
+            const id = uid('flow');
+            useStore.getState().apply((s) => ({ ...s, flows: [...(s.flows ?? []), { id, name: tr('flow.auto'), steps: autoFlow(s).steps }], numbered: id }));
+          } else {
+            useStore.getState().apply((s) => ({ ...s, numbered: s.numbered === f.id ? undefined : f.id }));
+          }
+        }}
+      />
       {!isAuto && <IconButton size="sm" icon={editing === f.id ? 'chevron-up' : 'edit'} label={tr('flow.editSteps', { name: f.name })} onClick={() => setEditing(editing === f.id ? null : f.id)} />}
-      {!isAuto && <IconButton size="sm" icon="trash" tone="danger" label={tr('flow.delete', { name: f.name })} onClick={() => setFlows((all) => all.filter((x) => x.id !== f.id))} />}
+      {!isAuto && (
+        <IconButton
+          size="sm" icon="trash" tone="danger" label={tr('flow.delete', { name: f.name })}
+          onClick={() => useStore.getState().apply((s) => ({ ...s, flows: (s.flows ?? []).filter((x) => x.id !== f.id), numbered: s.numbered === f.id ? undefined : s.numbered }))}
+        />
+      )}
     </li>
   );
 
@@ -126,10 +170,22 @@ export function FlowsSection() {
         ))}
       </ul>
       <div className="actions">
+        {fromLabels && (
+          <Button
+            icon="hash"
+            onClick={() => {
+              setFlows((cur) => [...cur, { id: uid('flow'), name: tr('flow.fromLabelsName'), steps: fromLabels }]);
+              toast(tr('flow.fromLabelsDone', { n: fromLabels.length }), { tone: 'ok' });
+            }}
+          >
+            {tr('flow.fromLabels')}
+          </Button>
+        )}
         {!STATIC && <Button icon="sparkle" busy={busy} disabled={!scene.edges.length} onClick={suggest}>{tr('flow.aiSuggest')}</Button>}
         {busy && <Button icon="stop" onClick={() => abort.current?.abort()}>{tr('ai.stop')}</Button>}
       </div>
       <p className="hint">{tr('flow.hint')}</p>
+      {flows.length > 0 && <p className="hint">{tr('flow.numberHint')}</p>}
     </div>
   );
 }

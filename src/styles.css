@@ -367,6 +367,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .flow-item:hover { background: var(--bg-3); }
 .flow-name { flex: 1; min-width: 0; text-align: left; border: 0; background: none; color: var(--text-1); font: var(--type-status); cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: var(--x-space-1); }
 .flow-name:focus-visible { outline: 2px solid var(--x-color-focus); outline-offset: -2px; }
+/* The flow whose steps are numbered on the diagram: its # stays lit (a tint, per the UI library's state rule). */
+.flow-item .is-on { background: var(--x-color-accent-soft); color: var(--text-1); }
 .flow-steps { font: var(--type-tag); color: var(--text-3); flex: none; }
 
 /* ---------- install dialog ---------- */

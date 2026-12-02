@@ -97,6 +97,12 @@ export interface Scene {
   edges: SEdge[];
   /** Named walks through the diagram, played step by step with Run flow. */
   flows?: Flow[];
+  /** A line under the title: the kind of diagram and its scope ("Container view · Checkout"). */
+  subtitle?: string;
+  /** Draw a key of the notation this page uses under the diagram (and in exports). */
+  legend?: boolean;
+  /** The flow whose steps are numbered on the diagram and listed under it, as reference architectures are. */
+  numbered?: string;
 }
 
 /** One step of a flow: travel along an edge, forwards or (for a response) backwards. */

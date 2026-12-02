@@ -105,13 +105,17 @@ export function cleanParts(rawNodes: unknown, rawEdges: unknown): { nodes: SNode
 export function cleanScene(s: any): Scene {
   const { nodes, edges } = cleanParts(s?.nodes, s?.edges);
   const flows = cleanFlows(s?.flows, new Set(edges.map((e) => e.id)));
+  const numbered = optStr(s?.numbered);
   return dropUndefined({
     title: str(s?.title),
     direction: s?.direction === 'DOWN' ? 'DOWN' : 'RIGHT',
     theme: s?.theme && s.theme in THEMES ? s.theme : 'paper',
     showTitle: s?.showTitle !== false,
     nodes, edges, flows,
-  });
+    subtitle: optStr(s?.subtitle)?.slice(0, 120),
+    legend: bool(s?.legend),
+    numbered: numbered && flows?.some((f) => f.id === numbered) ? numbered : undefined,
+  } as Scene);
 }
 
 function dropUndefined<T extends object>(o: T): T {

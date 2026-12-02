@@ -29,28 +29,31 @@ export const THEMES: Record<ThemeId, Theme> = {
   paper: {
     id: 'paper', name: 'Paper',
     bg: '#F5F2EA', surface: '#FFFDF8', ink: '#1F1D1A', muted: '#6B655B',
-    stroke: '#2B2824', edge: '#3A362F', group: '#A9A092',
-    accent: '#B8400E', accentSoft: '#FBE8DC', warn: '#8A6100', warnSoft: '#FBF0CF',
+    stroke: '#2B2824', edge: '#3A362F', group: '#90887C',
+    // Warn is a crimson, not an amber: next to the burnt-orange accent an amber nearly vanishes for red-green
+    // colour blindness (ΔE 3.7 → 52 under a deuteranope simulation). Group borders reach 3:1 against the page.
+    accent: '#B8400E', accentSoft: '#FBE8DC', warn: '#A3125E', warnSoft: '#F8E1EE',
     shadow: 'rgba(43,40,36,0.16)', grid: '#D9D3C5',
   },
   mono: {
     id: 'mono', name: 'Mono',
     bg: '#FFFFFF', surface: '#FFFFFF', ink: '#111111', muted: '#5F5F5F',
-    stroke: '#111111', edge: '#111111', group: '#9A9A9A',
+    stroke: '#111111', edge: '#111111', group: '#939393',
     accent: '#0B4FD6', accentSoft: '#E9F0FE', warn: '#B42318', warnSoft: '#FDECEA',
     shadow: null, grid: '#E2E2E2',
   },
   blueprint: {
     id: 'blueprint', name: 'Blueprint',
     bg: '#0E2440', surface: '#122C4D', ink: '#EAF1FA', muted: '#93ADCB',
-    stroke: '#A9C2DE', edge: '#A9C2DE', group: '#4C6D93',
-    accent: '#FFD166', accentSoft: '#2B3B45', warn: '#FF8F7A', warnSoft: '#3A2C3C',
+    stroke: '#A9C2DE', edge: '#A9C2DE', group: '#517196',
+    // Soft fills apart in hue and lightness, so a deuteranope still tells accent from warn (ΔE 3.5 → 24.6).
+    accent: '#FFD166', accentSoft: '#3D3A26', warn: '#FF8F7A', warnSoft: '#3A2840',
     shadow: null, grid: '#1B3657',
   },
   graphite: {
     id: 'graphite', name: 'Graphite',
     bg: '#17181B', surface: '#1F2125', ink: '#ECECE8', muted: '#9B9B94',
-    stroke: '#6A6D75', edge: '#8A8D95', group: '#44474E',
+    stroke: '#6A6D75', edge: '#8A8D95', group: '#64666B',
     accent: '#7FD4AC', accentSoft: '#20302A', warn: '#F0B35A', warnSoft: '#33291A',
     shadow: null, grid: '#26282D',
   },
@@ -58,7 +61,7 @@ export const THEMES: Record<ThemeId, Theme> = {
   midnight: {
     id: 'midnight', name: 'Midnight',
     bg: '#0A0F1E', surface: '#111934', ink: '#EAF0FF', muted: '#8F9CC6',
-    stroke: '#4A5C9E', edge: '#5F72B8', group: '#2B3A6E',
+    stroke: '#4A5C9E', edge: '#5F72B8', group: '#53608C',
     accent: '#38D3F5', accentSoft: '#10304A', warn: '#FBBF24', warnSoft: '#33280F',
     shadow: null, glow: 'rgba(96, 126, 255, 0.55)', grid: '#172142',
   },
@@ -67,6 +70,18 @@ export const THEMES: Record<ThemeId, Theme> = {
 export const THEME_IDS = Object.keys(THEMES) as ThemeId[];
 
 const DARK: Record<ThemeId, boolean> = { paper: false, mono: false, blueprint: true, graphite: true, midnight: true };
+
+export const isDark = (t: Theme) => DARK[t.id];
+
+/** Near-black or white, whichever reads better on `hex` (a warning badge, a step number). */
+export function inkOn(hex: string): string {
+  const [r, g, b] = rgb(hex).map((c) => {
+    const v = c / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return (l + 0.05) / 0.05 > 1.05 / (l + 0.05) ? '#111111' : '#FFFFFF';
+}
 
 /** Base hues of the named node colours. Each theme derives a fill, a border and an icon colour from them. */
 export const HUES: Record<string, string> = {

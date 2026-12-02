@@ -1,6 +1,7 @@
 import { hasGlyph } from './icons';
 import { FONT, TEXT_DEFAULT, blockWidth, resized, textWidth, wrapText, type FontSpec } from './measure';
 import { shapeOf, type Direction, type Pt, type Rect, type SEdge, type SNode, type Scene, type Shape } from './model';
+import { t, type Key } from './i18n';
 
 export const PAD_X = 12;
 export const ICON = 16;
@@ -305,10 +306,12 @@ export const fmt = (v: number) => String(Math.round(v * 100) / 100);
 
 /* ---------- bounds ---------- */
 
-export function titlePosition(scene: Scene): Pt | null {
+/** The title's baseline above the content, and the subtitle's under it when there is one. */
+export function titlePosition(scene: Scene): (Pt & { sub: Pt | null }) | null {
   if (!scene.showTitle || !scene.title.trim() || !scene.nodes.some((n) => !n.hidden)) return null;
   const b = contentBounds(scene);
-  return { x: b.x, y: b.y - 30 };
+  const sub = scene.subtitle?.trim() ? { x: b.x, y: b.y - 26 } : null;
+  return { x: b.x, y: sub ? b.y - 50 : b.y - 30, sub };
 }
 
 export function contentBounds(scene: Scene): Rect {
@@ -335,14 +338,137 @@ export function contentBounds(scene: Scene): Rect {
   return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 }
 
-/** Everything that is drawn, title included. */
+/** Everything that is drawn: the title block above, the numbered steps and the key below. */
 export function sceneBounds(scene: Scene): Rect {
   const b = contentBounds(scene);
   const t = titlePosition(scene);
-  if (!t) return b;
-  const top = t.y - FONT.title.size;
-  const right = Math.max(b.x + b.w, t.x + textWidth(scene.title, FONT.title));
-  return { x: b.x, y: top, w: right - b.x, h: b.y + b.h - top };
+  const f = footerLayout(scene);
+  let top = b.y;
+  let right = b.x + b.w;
+  let bottom = b.y + b.h;
+  if (t) {
+    top = t.y - FONT.title.size;
+    right = Math.max(right, t.x + textWidth(scene.title, FONT.title));
+    if (t.sub) right = Math.max(right, t.sub.x + textWidth(scene.subtitle!, FONT.subtitle));
+  }
+  if (f) {
+    right = Math.max(right, f.x + f.w);
+    bottom = f.y + f.h;
+  }
+  return { x: b.x, y: top, w: right - b.x, h: bottom - top };
+}
+
+/* ---------- under the diagram: the numbered steps and the key ---------- */
+
+/** What the key can explain; only what the page actually uses is listed. */
+export type KeyKind = 'sync' | 'async' | 'external' | 'boundary' | 'accent' | 'warn' | 'muted' | 'note';
+
+export interface FooterLayout {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** `y` is the top of the heading row; each line's `y` is its middle. */
+  steps: { y: number; name: string; lines: { n: number; text: string; y: number }[] } | null;
+  key: { y: number; items: { kind: KeyKind; label: string; x: number; y: number }[] } | null;
+}
+
+const KEY_LABEL: Record<KeyKind, Key> = {
+  sync: 'legend.sync', async: 'legend.async', external: 'legend.external', boundary: 'legend.boundary',
+  accent: 'legend.accent', warn: 'legend.warn', muted: 'legend.muted', note: 'legend.note',
+};
+
+const FOOT_GAP = 44;
+const FOOT_ROW = 22;
+const FOOT_HEAD = 22;
+
+/** The numbered flow's steps as lines ("Web → Kong · validates the token"), numbered from 1. */
+export function numberedSteps(scene: Scene): { n: number; edge: string; text: string }[] {
+  const flow = scene.numbered ? scene.flows?.find((f) => f.id === scene.numbered) : undefined;
+  if (!flow) return [];
+  const byId = new Map(scene.nodes.map((n) => [n.id, n]));
+  const out: { n: number; edge: string; text: string }[] = [];
+  for (const s of flow.steps) {
+    const e = scene.edges.find((x) => x.id === s.edge);
+    if (!e?.from || !e.to) continue;
+    const a = byId.get(e.from)?.label ?? '';
+    const b = byId.get(e.to)?.label ?? '';
+    const what = s.note || e.label;
+    const text = `${s.reverse ? `${b} → ${a}` : `${a} → ${b}`}${what ? ` · ${what}` : ''}`;
+    out.push({ n: out.length + 1, edge: e.id, text: text.length > 110 ? `${text.slice(0, 109)}…` : text });
+  }
+  return out;
+}
+
+/** The notation the page uses, in a fixed order. */
+function keyKinds(scene: Scene): KeyKind[] {
+  const shown = scene.nodes.filter((n) => !n.hidden);
+  const byId = new Map(shown.map((n) => [n.id, n]));
+  const lines = scene.edges.filter((e) => e.from && e.to && byId.has(e.from) && byId.has(e.to) && byId.get(e.from)!.kind !== 'note' && byId.get(e.to)!.kind !== 'note');
+  const has = (k: KeyKind): boolean => {
+    switch (k) {
+      case 'sync': return lines.some((e) => !e.dashed);
+      case 'async': return lines.some((e) => e.dashed);
+      case 'external': return shown.some((n) => n.kind === 'external');
+      case 'boundary': return shown.some((n) => n.kind === 'group' && n.border === 'dashed');
+      case 'note': return shown.some((n) => n.kind === 'note');
+      default: return shown.some((n) => n.tone === k && n.kind !== 'note' && n.kind !== 'text');
+    }
+  };
+  return (['sync', 'async', 'external', 'boundary', 'accent', 'warn', 'muted', 'note'] as KeyKind[]).filter(has);
+}
+
+/**
+ * Below the content: the numbered flow as a list (as reference architectures pair numbered callouts with a numbered
+ * list), then the key of the notation in use. Null when the page shows neither.
+ */
+export function footerLayout(scene: Scene): FooterLayout | null {
+  const steps = numberedSteps(scene);
+  const kinds = scene.legend ? keyKinds(scene) : [];
+  if (!steps.length && !kinds.length) return null;
+  const b = contentBounds(scene);
+  const x = b.x;
+  const top = b.y + b.h + FOOT_GAP;
+  const wrapAt = Math.max(b.w, 460);
+  let y = top;
+  let w = 0;
+  let stepsBlock: FooterLayout['steps'] = null;
+  if (steps.length) {
+    const name = scene.flows?.find((f) => f.id === scene.numbered)?.name ?? '';
+    const head = y;
+    w = Math.max(w, textWidth(t('legend.steps', { name }).toUpperCase(), FONT.group) + 8);
+    y += FOOT_HEAD;
+    const lines = steps.map((s) => {
+      const line = { n: s.n, text: s.text, y: y + FOOT_ROW / 2 };
+      w = Math.max(w, 28 + textWidth(s.text, FONT.key));
+      y += FOOT_ROW;
+      return line;
+    });
+    stepsBlock = { y: head, name, lines };
+    if (kinds.length) y += 16;
+  }
+  let keyBlock: FooterLayout['key'] = null;
+  if (kinds.length) {
+    const head = y;
+    y += FOOT_HEAD;
+    let cx = x;
+    let row = y + FOOT_ROW / 2;
+    const items = kinds.map((kind) => {
+      const label = t(KEY_LABEL[kind]);
+      const iw = 34 + textWidth(label, FONT.key);
+      if (cx > x && cx + iw > x + wrapAt) {
+        cx = x;
+        row += FOOT_ROW;
+      }
+      const item = { kind, label, x: cx, y: row };
+      cx += iw + 24;
+      w = Math.max(w, cx - 24 - x);
+      return item;
+    });
+    y = row + FOOT_ROW / 2;
+    keyBlock = { y: head, items };
+  }
+  return { x, y: top, w, h: y - top, steps: stepsBlock, key: keyBlock };
 }
 
 export function rectsIntersect(a: Rect, b: Rect): boolean {

@@ -111,6 +111,25 @@ npm run agent:autostart:remove   # gỡ và dừng agent
 Mỗi skill là một thư mục trong `skills/` chứa `SKILL.md`. Nội dung được ghép vào system prompt khi skill được bật
 trong khung AI. Sửa file là có hiệu lực ngay ở lần vẽ kế tiếp, không cần khởi động lại.
 
+Các skill có sẵn phủ những loại sơ đồ solution architect vẽ nhiều nhất:
+
+| Skill | Vẽ gì |
+|---|---|
+| C4 Context | hệ thống của mình ở giữa, người dùng và các hệ thống xung quanh |
+| Kiến trúc hệ thống | container: client, cổng vào, service, dữ liệu, hệ thống ngoài |
+| Triển khai & hạ tầng | region, VPC, subnet, cluster, dịch vụ managed, đường mạng |
+| Luồng dữ liệu | từ nguồn qua ingest, xử lý tới lưu trữ và nơi dùng |
+| Luồng tương tác | một kịch bản thành các bước đánh số (C4 dynamic); "Tạo flow từ nhãn đánh số" biến nó thành Run flow |
+| Kiến trúc hướng sự kiện | producer, topic, consumer, DLQ, outbox, saga, thứ tự |
+| Bản đồ tích hợp | mỗi hệ thống một ô và cách từng cặp tích hợp (API, sự kiện, file, ETL) |
+| Mạng & vùng bảo mật | Internet, DMZ, vùng ứng dụng, dữ liệu, quản trị; firewall, dải IP, cổng mở |
+| HA & DR | các site cạnh nhau, năng lực dự phòng, nhân bản và độ trễ, failover, RTO/RPO |
+| Lộ trình chuyển đổi | một trạng thái chuyển tiếp: hệ cũ và mục tiêu, chia traffic, đồng bộ dữ liệu, rollback |
+| Mô hình mối đe dọa | DFD với ranh giới tin cậy nét đứt và các mối đe dọa STRIDE chính thành ghi chú |
+| Nét người vẽ, Sẵn sàng review, Bố cục gọn | cách vẽ: không lộ dấu AI, điều reviewer hỏi, thứ tự để bố cục tự động đẹp |
+
+Khi AI gợi ý flow, các skill loại sơ đồ đang bật cho nó biết kiểu bài hướng dẫn nào hợp.
+
 ```
 ---
 title: Tên hiện trong app
@@ -147,6 +166,22 @@ Phong cách hiển thị (màu, nét) nằm ở `src/themes.ts`; hình dạng no
   Ctrl+V dán ảnh chụp màn hình hoặc chữ.
 - Khung AI, mục "Review sơ đồ có sẵn": thả ảnh hoặc PDF sơ đồ vẽ ở chỗ khác. AI liệt kê lỗi thiết kế rồi vẽ lại thành sơ đồ
   chỉnh sửa được ở một trang mới.
+
+## Đọc sơ đồ: số bước, chú giải, phụ đề
+
+Những gì sơ đồ tham chiếu của AWS, Azure, Google và sơ đồ C4 làm để một bức hình tự đọc được, kể cả ảnh xuất:
+- **Số bước:** nút # cạnh một flow (tab Thuộc tính khi không chọn gì) đặt một vòng tròn đánh số lên từng kết nối của flow
+  và liệt kê các bước dưới sơ đồ ("3 Kong → Checkout API · kiểm tra token"). Bấm # ở flow "Tự động" thì flow được lưu
+  thành bản riêng trước. Nhãn mũi tên bắt đầu bằng số ("1 · POST /orders", "2, 4 · reserve, commit", "3a · …") thành
+  flow bằng nút **Tạo flow từ nhãn đánh số**.
+- **Chú giải:** "Hiện chú giải các ký hiệu đang dùng" chỉ liệt kê những gì trang có dùng: mũi tên gọi trực tiếp và bất
+  đồng bộ, hệ thống bên ngoài, ranh giới nét đứt, trọng tâm, rủi ro, bối cảnh, ghi chú.
+- **Phụ đề:** loại sơ đồ và phạm vi dưới tiêu đề ("Container view · Checkout"). AI tự điền.
+- **Ranh giới tin cậy:** AI có thể vẽ nhóm nét đứt cho ranh giới tin cậy hoặc phần dự kiến; skill mô hình mối đe dọa dùng
+  cách này.
+- **Không chỉ dựa vào màu:** rủi ro có viền dày hơn và dấu "!"; màu cảnh báo của theme Paper là đỏ sẫm, vẫn tách khỏi màu
+  cam nhấn với người mù màu đỏ-lục; viền nhóm đạt tương phản 3:1 ở mọi theme. Nhóm ngoài cùng có nền nhạt để các vùng
+  của trang nổi rõ.
 
 ## Run flow
 
