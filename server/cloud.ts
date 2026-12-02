@@ -79,6 +79,27 @@ async function readAll(req: IncomingMessage, limit: number): Promise<Buffer> {
   return Buffer.concat(chunks);
 }
 
+let ready: { at: number; ok: boolean } | null = null;
+
+/**
+ * Whether the site offers sign-in at all (its Worker is there and has an xDev ID client). Asked again after 10 minutes,
+ * or 2 while the answer is no, so a newly configured site lights up soon. Unreachable counts as yes: the button then
+ * leads to the browser's own "no connection" page rather than hiding the account for good.
+ */
+async function cloudReady(): Promise<boolean> {
+  if (ready && Date.now() - ready.at < (ready.ok ? 10 : 2) * 60_000) return ready.ok;
+  let ok = true;
+  try {
+    const r = await fetch(`${CLOUD}/api/me`, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(5000) });
+    const body = /application\/json/.test(r.headers.get('content-type') ?? '') ? ((await r.json()) as { cloud?: boolean }) : null;
+    ok = !!body && r.ok && body.cloud !== false;
+  } catch {
+    ok = true;
+  }
+  ready = { at: Date.now(), ok };
+  return ok;
+}
+
 /** True when this request was a cloud route (answered here). */
 export async function handleCloud(req: IncomingMessage, res: ServerResponse, url: string, query: string, opts: { host: string; json: RegExp }): Promise<boolean> {
   const q = new URLSearchParams(query);
@@ -149,8 +170,8 @@ export async function handleCloud(req: IncomingMessage, res: ServerResponse, url
   if (url === '/api/me' || url === '/api/cloud/docs' || url.startsWith('/api/cloud/docs/') || url === '/api/cloud/prefs') {
     const s = load();
     if (!s) {
-      // Signed out is an answer, not an error, for "who am I".
-      if (url === '/api/me') send(res, 200, { user: null, reason: 'signed_out', via: 'app' });
+      // Signed out is an answer, not an error, for "who am I"; no sign-in is offered while the site has no cloud.
+      if (url === '/api/me') send(res, 200, (await cloudReady()) ? { user: null, reason: 'signed_out', via: 'app' } : { user: null, cloud: false, via: 'app' });
       else send(res, 401, { error: 'signed_out', via: 'app' });
       return true;
     }
