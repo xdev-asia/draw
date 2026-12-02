@@ -14,6 +14,10 @@ import { InstallDialog } from './InstallDialog';
 import { UpdateDialog } from './UpdateDialog';
 import { useUpdate } from '../update';
 import { APP_VERSION, shortVersion, versionLabel, versionTitle } from '../version';
+import { useCloud } from '../cloud';
+import { resolveIcon } from '../icons';
+import { AccountMenu } from './AccountMenu';
+import { statusText } from './CloudFiles';
 
 interface Props {
   theme: { pref: ThemePreference; setPref: (p: ThemePreference) => void; resolved: 'dark' | 'light' };
@@ -35,6 +39,11 @@ export function TopBar({ theme }: Props) {
   const wsFile = useWorkspace((s) => s.file);
   const wsDirty = useWorkspace((s) => s.dirty);
   const wsAvailable = useWorkspace((s) => s.available);
+  const cloudUser = useCloud((s) => (s.reauth ? null : s.user));
+  const cloudCurrent = useCloud((s) => s.current);
+  const cloudStatus = useCloud((s) => s.status);
+  const cloudOffline = useCloud((s) => s.offline);
+  const CloudGlyph = resolveIcon('cloud');
   const updateStatus = useUpdate((s) => s.status);
   const installed = !!updateStatus?.installed;
   const updateReady = installed && updateStatus!.available && !!updateStatus!.latest;
@@ -96,6 +105,13 @@ export function TopBar({ theme }: Props) {
         onChange={(e) => useStore.getState().apply((s) => ({ ...s, title: e.target.value }), false)}
       />
       {wsFile && <span className="file-chip" title={wsFile}>{wsFile.split('/').pop()}{wsDirty ? ' •' : ''}</span>}
+      {cloudCurrent && (
+        <span className={`file-chip cloud-chip is-${cloudOffline && cloudStatus !== 'saved' ? 'offline' : cloudStatus}`} title={`${cloudCurrent.name} · ${statusText(tr, cloudStatus, cloudOffline)}`}>
+          {CloudGlyph && <CloudGlyph size={13} strokeWidth={1.9} aria-hidden />}
+          <span>{cloudCurrent.name}</span>
+          <span className="cloud-chip-state">{statusText(tr, cloudStatus, cloudOffline)}</span>
+        </span>
+      )}
       <div className="spacer" />
 
       <div className="group">
@@ -133,6 +149,17 @@ export function TopBar({ theme }: Props) {
               { label: wsRoot && wsFile ? tr('top.saveNow', { file: wsFile.split('/').pop()! }) : tr('top.saveFirst'), chord: chord('Ctrl+S'), onSelect: () => actions.save() },
               { label: tr('top.saveAs'), chord: chord('Ctrl+Shift+S'), onSelect: () => actions.saveAs() },
               { label: tr('top.newDiagram'), onSelect: () => actions.newDiagram() },
+              ...(cloudUser && !cloudCurrent ? [{ label: tr('cloud.saveCurrent'), onSelect: () => void actions.saveToCloud() }] : []),
+              { type: 'separator' },
+              { label: tr('top.download'), onSelect: () => saveDocFile() },
+            ]}
+          />
+        ) : cloudUser ? (
+          // The public site, signed in: save to the cloud, or still download the file.
+          <MenuButton
+            variant="icon" icon="save" label={tr('top.saveMenu')} menuLabel={tr('top.saveMenu')}
+            items={[
+              { label: cloudCurrent ? tr('top.saveNow', { file: cloudCurrent.name }) : tr('cloud.saveCurrent'), chord: chord('Ctrl+S'), onSelect: () => void actions.save() },
               { type: 'separator' },
               { label: tr('top.download'), onSelect: () => saveDocFile() },
             ]}
@@ -194,6 +221,7 @@ export function TopBar({ theme }: Props) {
           { label: tr('export.transparent'), checked: transparent, onSelect: () => setTransparent((v) => !v) },
         ]}
       />
+      <AccountMenu />
     </header>
   );
 }

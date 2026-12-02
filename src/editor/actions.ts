@@ -10,6 +10,7 @@ import {
 import { duplicateNodes, insertNode, removeSelection, useStore } from '../store';
 import { useSaveDialog, useWorkspace, ws } from '../workspace';
 import { saveDocFile } from '../export';
+import { cloud, useCloud } from '../cloud';
 
 /**
  * Editor commands shared by the keyboard, the context menu, the toolbar and the inspector,
@@ -29,7 +30,17 @@ export const actions = {
    * machine: ask where. Without a disk (the public site, the shared server): download the file.
    */
   async save() {
+    const c = useCloud.getState();
+    // A diagram from the cloud saves there (it also saves itself a moment after each change).
+    if (c.current) {
+      if (!c.user || c.reauth) return cloud.signIn();
+      await cloud.save();
+      if (useCloud.getState().status === 'saved') toast(t('cloud.savedNow', { name: useCloud.getState().current?.name ?? '' }), { tone: 'ok' });
+      return;
+    }
     const w = useWorkspace.getState();
+    // The public site, signed in: the first save puts the diagram in the cloud.
+    if (!w.available && c.user) return actions.saveToCloud();
     if (w.available && (!w.root || !w.file || w.fresh)) return useSaveDialog.getState().open('save');
     if (w.root) {
       try {
@@ -46,6 +57,17 @@ export const actions = {
   saveAs() {
     if (useWorkspace.getState().available) useSaveDialog.getState().open('save');
     else saveDocFile();
+  },
+  /** Put the open diagram in the cloud under its title; it then saves there by itself. */
+  async saveToCloud() {
+    const c = useCloud.getState();
+    if (!c.user || c.reauth) return cloud.signIn();
+    try {
+      const made = await cloud.saveAs(st().scene.title || t('scene.untitled'));
+      toast(t('cloud.savedAs', { name: made.name }), { tone: 'ok', description: t('cloud.savedAsHint') });
+    } catch (err) {
+      toast(t('cloud.saveFailed'), { tone: 'danger', description: err instanceof Error ? err.message : String(err) });
+    }
   },
   /** A new, empty diagram saved where you choose. */
   newDiagram() {

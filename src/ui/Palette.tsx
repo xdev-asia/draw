@@ -1,5 +1,5 @@
 import { IconButton, SearchInput, Tabs, toast } from '@xdev-asia/ui';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { dropPresetAt } from '../editor/Canvas';
 import { useLang, useT } from '../i18n';
 import { CATEGORIES, categoryLabel, presetLabel, searchCategories, useLibrary, type Preset } from '../library';
@@ -25,6 +25,15 @@ export function LeftSidebar() {
   const [tab, setTab] = useState<'files' | 'layers' | 'assets'>(() => (new URLSearchParams(location.search).get('embed') ? 'files' : 'assets'));
   // In a narrow window (a VS Code editor beside the side bar) the canvas needs the room more.
   const [collapsed, setCollapsed] = useState(() => window.innerWidth < 1100);
+  // "Diagrams in the cloud" in the account menu opens this tab.
+  useEffect(() => {
+    const show = () => {
+      setCollapsed(false);
+      setTab('files');
+    };
+    window.addEventListener('xdraw:show-files', show);
+    return () => window.removeEventListener('xdraw:show-files', show);
+  }, []);
 
   if (collapsed) {
     return (

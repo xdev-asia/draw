@@ -26,6 +26,8 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund --legacy-peer-deps
       - run: npm run typecheck
+      # The cloud Worker (sign-in with xDev ID, sync) is deployed separately with Wrangler; it must still compile.
+      - run: npm ci --prefix cloud --no-audit --no-fund --ignore-scripts && npm --prefix cloud run typecheck
       - name: Check the installers parse
         run: |
           bash -n deploy/install/install.sh

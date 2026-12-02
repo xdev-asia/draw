@@ -13,6 +13,7 @@ import { specToScene } from './spec';
 import { hadSavedScene, useStore } from './store';
 import { useWorkspace, ws } from './workspace';
 import { watchUpdates } from './update';
+import { cloud } from './cloud';
 import { usePresent } from './present';
 import { AiPanel } from './ui/AiPanel';
 import { Inspector } from './ui/Inspector';
@@ -49,6 +50,8 @@ export function App() {
         if (params.get('embed') === 'vscode') forwardKeysToVsCode();
       }
       await ws.init();
+      // The account (xDev ID) and its diagrams in the cloud, where a cloud answers.
+      void cloud.init();
       // The app installed on this machine: notices when a new version is out, or has been put in place.
       if (!params.get('embed')) watchUpdates();
       const file = params.get('file');

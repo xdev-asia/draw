@@ -1,0 +1,19 @@
+// xdev-draw cloud: sign-in with xDev ID and cloud sync, on draw.xdev.asia/api/* in front of the static site.
+// The client secret is a Wrangler secret (`wrangler secret put OIDC_CLIENT_SECRET`), never in this file.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "xdev-draw-cloud",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-15",
+  "routes": [{ "pattern": "draw.xdev.asia/api/*", "zone_name": "xdev.asia" }],
+  "workers_dev": false,
+  "d1_databases": [{ "binding": "DB", "database_name": "xdev-draw", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }],
+  "r2_buckets": [{ "binding": "BLOBS", "bucket_name": "xdev-draw-docs" }],
+  "vars": {
+    "SITE_ORIGIN": "https://draw.xdev.asia",
+    "OIDC_ISSUER": "https://id.xdev.asia/api/auth",
+    "OIDC_CLIENT_ID": "",
+    "GRANT_DAYS": "14"
+  },
+  "observability": { "enabled": true }
+}

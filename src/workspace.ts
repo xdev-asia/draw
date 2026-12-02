@@ -61,7 +61,17 @@ let generation = 0;
 let edits = 0;
 let autosaveTimer: number | undefined;
 
-function swapDoc(pages: Parameters<ReturnType<typeof useStore.getState>['replaceDoc']>[0]) {
+/** True while the app itself is swapping the document in: listeners must not count it as an edit. */
+export const isSwapping = () => swapping;
+
+/** The document stops belonging to a file in the folder (it now belongs to a cloud diagram, src/cloud.ts). */
+export function detachFile() {
+  generation++;
+  clearTimeout(autosaveTimer);
+  useWorkspace.setState({ file: null, fresh: false, dirty: false });
+}
+
+export function swapDoc(pages: Parameters<ReturnType<typeof useStore.getState>['replaceDoc']>[0]) {
   generation++;
   clearTimeout(autosaveTimer);
   swapping = true;

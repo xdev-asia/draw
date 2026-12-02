@@ -7,6 +7,7 @@ import { providerInfo } from './cli-info.ts';
 import { HttpError, finishIconJob, finishJob, finishTranslateJob, prepareIconJob, prepareJob, prepareTranslateJob, translate, type Job } from './generate.ts';
 import { langOf, msg, type Lang } from './i18n.ts';
 import { batchLogs } from './logbatch.ts';
+import { handleCloud } from './cloud.ts';
 import { OFFLINE, agentProviders, agentRun, agentStatus, agentTts, attachHub } from './hub.ts';
 import { loadSkills } from './skills.ts';
 import { TtsError, ensureEngine, ensureVoice, findVoice, installedVoiceCount, synthesize, ttsInfo } from './tts.ts';
@@ -350,6 +351,11 @@ const server = createServer(async (req, res) => {
         if (typeof body?.auto === 'boolean') updater.setAuto(body.auto);
         return json(res, 200, updater.status());
       }
+    }
+    // Sign-in and cloud sync, through the site (server/cloud.ts). One person's token never sits on a shared hub.
+    if (HUB && url === '/api/me') return json(res, 200, { user: null, cloud: false });
+    if (!HUB && (url === '/api/me' || url.startsWith('/api/auth/') || url.startsWith('/api/cloud/'))) {
+      if (await handleCloud(req, res, url, query, { host: req.headers.host ?? `127.0.0.1:${PORT}`, json: JSON_TYPE })) return;
     }
     if (url.startsWith('/api/')) return json(res, 404, { error: 'not found' });
     if (req.method === 'GET') return await serveStatic(req, res, lang);

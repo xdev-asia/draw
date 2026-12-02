@@ -13,3 +13,7 @@ vscode/app
 vscode/*.vsix
 vscode/LICENSE
 *.vsix
+
+# The cloud Worker's local state and dev secrets
+.wrangler
+cloud/.dev.vars

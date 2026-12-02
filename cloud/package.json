@@ -1,0 +1,19 @@
+{
+  "name": "xdev-draw-cloud",
+  "private": true,
+  "type": "module",
+  "description": "Sign-in with xDev ID and cloud sync for xdev-draw: a Cloudflare Worker on draw.xdev.asia/api/*.",
+  "license": "Apache-2.0",
+  "scripts": {
+    "dev": "wrangler dev",
+    "typecheck": "tsc --noEmit",
+    "migrate:local": "wrangler d1 migrations apply xdev-draw --local",
+    "migrate": "wrangler d1 migrations apply xdev-draw --remote",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261103.1",
+    "typescript": "^5.7.2",
+    "wrangler": "^4.156.2"
+  }
+}

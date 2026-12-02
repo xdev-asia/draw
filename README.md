@@ -303,6 +303,49 @@ a documentation folder.
   instead of writing in the wrong place.
 - A hub and the public site have no drawing folder.
 
+## Account and cloud sync
+
+Sign in with **xDev ID** (the button at the end of the top bar) to keep diagrams in the cloud and open them on another
+computer. It works on the public site and in the installed app; not yet in VS Code or on a hub.
+- **Who can sign in:** accounts given access to xdev draw at id.xdev.asia (an administrator grants it under Apps).
+  Every 14 days xDev ID confirms the access again: one sign-in, a few seconds while your xDev ID session is alive.
+  Until then, changes wait on the computer.
+- **Saving:** on the site, Ctrl+S puts the open diagram in the cloud under its title; in the app, the Save menu has
+  "Save this diagram to the cloud". A cloud diagram then saves itself a moment after each change. The chip next to the
+  title shows Saved / Saving… / Waiting to sync / Offline.
+- **Never overwritten:** every save names the revision it started from. If the diagram was saved on another computer
+  in between, your copy is kept as a new diagram ("name (edited 14:33 2/12)") and a notice says so.
+- **Offline:** changes stay in the browser and go up when the network is back.
+- **Files tab › Cloud:** the account's diagrams (open, new, rename, delete) and the space used (500 diagrams, 10 MB
+  each, 200 MB in all).
+- **Library:** the templates in "Mine" follow the account too.
+- **Installed app:** "Sign in" opens the site in the browser, which first asks "Link the app on this computer". The site
+  then hands the app a one-time code on the app's own address (`http://127.0.0.1:<port>`, with PKCE). The app keeps its
+  token in `%LOCALAPPDATA%\xdev-draw\cloud.json` (`~/.config/xdev-draw/cloud.json`), readable only by you; the
+  editor's pages never see it. Signing out ends the token on the cloud too.
+
+**How it runs** (`cloud/`): a Cloudflare Worker on `draw.xdev.asia/api/*`, in front of the static site, with D1
+(accounts, sessions, the list of diagrams) and R2 (the diagrams). Sign-in is OpenID Connect with xDev ID: authorization
+code with PKCE, as a confidential client whose secret is a Wrangler secret. Sessions are `HttpOnly`, `SameSite=Lax`
+cookies, and writes made with a cookie must come from the site itself.
+
+To run your own:
+1. At id.xdev.asia › Apps, create a client with the redirect URI `https://<your host>/api/auth/callback`, and grant
+   access to the people who should use it.
+2. Create the storage and the secret:
+   ```sh
+   cd cloud && npm ci
+   npx wrangler d1 create xdev-draw          # put its database_id in wrangler.jsonc
+   npx wrangler r2 bucket create xdev-draw-docs
+   npm run migrate
+   npx wrangler secret put OIDC_CLIENT_SECRET
+   ```
+3. Set `OIDC_CLIENT_ID` in `wrangler.jsonc` (and `SITE_ORIGIN` and the route for another host), then `npm run deploy`.
+
+- Until the client is set, the Worker answers `cloud: false` and the editor shows no sign-in.
+- `ALLOW_EMAILS` lets the listed emails in without a grant: the owner's way in while setting up.
+- An installed app talks to `XDRAW_CLOUD` (default `https://draw.xdev.asia`).
+
 ## VS Code
 
 Install **xDev Draw** (`xdev-asia.xdev-draw`) from the VS Code Marketplace or Open VSX, or build it yourself:

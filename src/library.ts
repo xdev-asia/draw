@@ -399,10 +399,38 @@ export const useLibrary = create<LibraryState>((set, get) => ({
     set({ mine });
     try {
       localStorage.setItem(KEY, JSON.stringify(mine));
+      // Remembered, so syncing with the account (src/cloud.ts) does not bring it back from another device.
+      localStorage.setItem(REMOVED_KEY, JSON.stringify([...libraryRemoved().filter((x) => x !== id), id].slice(-300)));
     } catch {
       /* ignore */
     }
   },
 }));
+
+const REMOVED_KEY = 'xdev-draw:library-removed:v1';
+
+/** Ids of templates removed on this device. */
+export function libraryRemoved(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(REMOVED_KEY) ?? '[]');
+    return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+/** The templates as merged with the account's (src/cloud.ts), cleaned the way stored ones are. */
+export function setLibrary(list: Preset[]) {
+  const mine = list
+    .filter((x) => x && typeof x.id === 'string' && typeof x.label === 'string' && typeof x.kind === 'string')
+    .map((x) => ({ ...x, glyph: cleanGlyph(x.glyph), image: cleanImage(x.image) }))
+    .slice(0, 60);
+  useLibrary.setState({ mine });
+  try {
+    localStorage.setItem(KEY, JSON.stringify(mine));
+  } catch {
+    /* too large for this browser's storage: kept until reload */
+  }
+}
 
 export const PRESET_MIME = 'application/x-xdraw-preset';

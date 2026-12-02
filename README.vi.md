@@ -277,6 +277,49 @@ Tab **Thư mục** ở cột trái (chỉ khi chạy app trên máy hoặc trong
 - Mỗi lần gọi gửi kèm thư mục mà cửa sổ đang mở. Một cửa sổ khác đã đổi thư mục thì server trả 409 thay vì ghi nhầm chỗ.
 - Hub và bản web công khai không có thư mục.
 
+## Tài khoản và đồng bộ cloud
+
+Đăng nhập bằng **xDev ID** (nút ở cuối thanh trên cùng) để lưu sơ đồ lên cloud và mở lại ở máy khác. Dùng được trên
+bản web công khai và app cài trên máy; VS Code và hub chưa có.
+- **Ai đăng nhập được:** tài khoản đã được cấp quyền dùng xdev draw ở id.xdev.asia (quản trị viên cấp ở trang Ứng dụng).
+  Cứ 14 ngày xDev ID xác nhận lại quyền một lần: đăng nhập lại, mất vài giây nếu phiên xDev ID còn sống. Trong lúc đó
+  thay đổi vẫn chờ trên máy.
+- **Lưu:** trên bản web, Ctrl+S đưa sơ đồ đang mở lên cloud với tên là tiêu đề; trong app, menu Lưu có "Lưu sơ đồ này lên
+  cloud". Từ đó sơ đồ tự lưu lên cloud ngay sau mỗi thay đổi. Nhãn cạnh tiêu đề cho biết Đã lưu / Đang lưu… / Chờ đồng bộ
+  / Mất mạng.
+- **Không bao giờ ghi đè:** mỗi lần lưu nêu phiên bản nó bắt đầu từ đó. Nếu máy khác đã lưu chen vào giữa, bản của bạn được
+  giữ thành một sơ đồ mới ("tên (bản sửa lúc 14:33 2/12)") và có thông báo.
+- **Mất mạng:** thay đổi nằm trong trình duyệt, có mạng lại thì tự đẩy lên.
+- **Tab Thư mục › Cloud:** các sơ đồ của tài khoản (mở, tạo mới, đổi tên, xóa) và dung lượng đã dùng (500 sơ đồ, mỗi sơ đồ
+  10 MB, tổng 200 MB).
+- **Thư viện:** các mẫu trong "Của tôi" cũng đi theo tài khoản.
+- **App cài trên máy:** "Đăng nhập" mở trang web trong trình duyệt, trang này hỏi "Liên kết app trên máy" trước. Sau đó
+  trang trao cho app một mã dùng một lần ngay trên địa chỉ của app (`http://127.0.0.1:<port>`, có PKCE). App giữ token
+  trong `%LOCALAPPDATA%\xdev-draw\cloud.json` (`~/.config/xdev-draw/cloud.json`), chỉ bạn đọc được; trang editor không
+  bao giờ thấy token. Đăng xuất thì token cũng hết hiệu lực trên cloud.
+
+**Cách chạy** (`cloud/`): một Cloudflare Worker trên `draw.xdev.asia/api/*`, đứng trước bản web tĩnh, cùng D1 (tài khoản,
+phiên, danh sách sơ đồ) và R2 (nội dung sơ đồ). Đăng nhập theo OpenID Connect với xDev ID: authorization code có PKCE, là
+client có secret, secret để trong Wrangler secret. Phiên là cookie `HttpOnly`, `SameSite=Lax`, và mọi thao tác ghi bằng
+cookie phải đến từ chính trang web.
+
+Tự chạy một bản riêng:
+1. Ở id.xdev.asia › Ứng dụng, tạo client với redirect URI `https://<host của bạn>/api/auth/callback`, rồi cấp quyền cho
+   những người sẽ dùng.
+2. Tạo nơi lưu và secret:
+   ```sh
+   cd cloud && npm ci
+   npx wrangler d1 create xdev-draw          # chép database_id vào wrangler.jsonc
+   npx wrangler r2 bucket create xdev-draw-docs
+   npm run migrate
+   npx wrangler secret put OIDC_CLIENT_SECRET
+   ```
+3. Đặt `OIDC_CLIENT_ID` trong `wrangler.jsonc` (và `SITE_ORIGIN`, route nếu dùng host khác), rồi `npm run deploy`.
+
+- Khi chưa có client, Worker trả `cloud: false` và editor không hiện nút đăng nhập.
+- `ALLOW_EMAILS` cho các email trong danh sách vào mà không cần cấp quyền: lối vào của chủ dự án lúc đang cài đặt.
+- App cài trên máy gọi tới `XDRAW_CLOUD` (mặc định `https://draw.xdev.asia`).
+
 ## VS Code
 
 Cài **xDev Draw** (`xdev-asia.xdev-draw`) từ VS Code Marketplace hoặc Open VSX, hoặc tự build: `npm run build:vscode` tạo

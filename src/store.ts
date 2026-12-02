@@ -196,6 +196,17 @@ export const useStore = create<State>((set, get) => ({
 }));
 
 let saveTimer: number | undefined;
+
+/** Write the document to this browser's storage now, before the page goes away (signing in leaves the page). */
+export function persistDocNow() {
+  clearTimeout(saveTimer);
+  try {
+    localStorage.setItem(DOC_KEY, JSON.stringify(useStore.getState().doc()));
+  } catch {
+    /* storage full or blocked */
+  }
+}
+
 useStore.subscribe((s, prev) => {
   if (s.scene === prev.scene && s.pages === prev.pages && s.pageId === prev.pageId) return;
   clearTimeout(saveTimer);

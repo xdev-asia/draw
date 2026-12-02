@@ -503,6 +503,39 @@ body[data-present-idle] .canvas { cursor: none !important; }
 .file-row.on { background: var(--x-color-accent-soft); color: var(--text-1); }
 .file-row:focus-visible { outline: 2px solid var(--x-color-focus); outline-offset: -2px; }
 .file-chip { font: var(--type-mono); color: var(--text-2); padding: 2px var(--x-space-2); border: 1px solid var(--line); border-radius: var(--radius-s); max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* The Files tab: the cloud's diagrams above the drawing folder, one scroll for both. */
+.files-stack { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+.files-stack > .files { flex: none; overflow: visible; }
+.cloud-files { display: flex; flex-direction: column; gap: var(--x-space-2); padding: var(--x-space-2); border-bottom: 1px solid var(--line); }
+.cloud-files > .field-label, .cloud-files .files-root { display: inline-flex; align-items: center; gap: var(--x-space-1); }
+.cloud-files > .x-button, .cloud-files > button { align-self: flex-start; }
+.cloud-row { display: flex; align-items: center; gap: 2px; }
+.cloud-row .file-row { flex: 1; min-width: 0; }
+.cloud-row .file-row > span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cloud-row .file-row > .cloud-when { flex: none; color: var(--text-3); font-size: 11px; }
+.cloud-row-actions { display: none; gap: 2px; }
+.cloud-row:hover .cloud-row-actions, .cloud-row:focus-within .cloud-row-actions { display: inline-flex; }
+.cloud-usage { margin: 0; font-size: 11px; }
+
+/* The open cloud diagram in the top bar, with its sync state. */
+.cloud-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 340px; }
+.cloud-chip > span:nth-of-type(1) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.cloud-chip-state { flex: none; color: var(--text-3); font-size: 11px; }
+.cloud-chip.is-saved svg { color: var(--ok); }
+.cloud-chip.is-pending .cloud-chip-state, .cloud-chip.is-error .cloud-chip-state, .cloud-chip.is-offline .cloud-chip-state { color: var(--warn); }
+.cloud-chip.is-saving svg { animation: cloud-saving 1s ease-in-out infinite alternate; }
+@keyframes cloud-saving { from { opacity: 1; } to { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .cloud-chip.is-saving svg { animation: none; } }
+@media (max-width: 1200px) { .cloud-chip-state { display: none; } }
+
+/* The account: avatar and its menu at the end of the top bar. */
+.account { position: relative; display: inline-flex; }
+.account-trigger { position: relative; display: inline-flex; padding: 2px; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.account-trigger:hover { background: var(--bg-3); }
+.account-trigger:focus-visible { outline: 2px solid var(--x-color-focus); outline-offset: 1px; }
+.account-badge { position: absolute; top: 1px; right: 1px; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 0 2px var(--bg-1); }
+.account-pop { position: absolute; top: calc(100% + 6px); right: 0; z-index: 60; min-width: 240px; }
 .picker { display: flex; flex-direction: column; gap: var(--x-space-3); }
 .picker-roots { display: flex; flex-wrap: wrap; gap: var(--x-space-1); }
 .picker-list { max-height: 320px; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--radius-m); padding: var(--x-space-1); }

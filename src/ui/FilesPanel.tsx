@@ -5,12 +5,23 @@ import { actions } from '../editor/actions';
 import { useT } from '../i18n';
 import { resolveIcon } from '../icons';
 import { recentFolders, useWorkspace, ws, type Entry } from '../workspace';
+import { CloudFiles } from './CloudFiles';
+
+/** The Files tab: the account's diagrams in the cloud (when signed in or offered), then the drawing folder. */
+export function FilesPanel() {
+  return (
+    <div className="files-stack">
+      <CloudFiles />
+      <LocalFiles />
+    </div>
+  );
+}
 
 /**
  * The drawing folder: open a code repository or a documents folder, see the diagrams in it, open and
  * save them there. Only when the app runs on your machine (or in VS Code).
  */
-export function FilesPanel() {
+function LocalFiles() {
   const tr = useT();
   const { available, root, name, locked, file, dirty, version } = useWorkspace();
   const [picking, setPicking] = useState(false);
