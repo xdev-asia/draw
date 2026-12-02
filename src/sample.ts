@@ -1,0 +1,68 @@
+﻿import type { Spec } from './spec';
+
+/** Shown on first launch so the canvas, themes and export can be tried before any AI call. */
+export const SAMPLE: Spec = {
+  title: 'Đặt hàng: từ checkout tới giao vận',
+  direction: 'RIGHT',
+  nodes: [
+    { id: 'web', kind: 'client', label: 'Web storefront', detail: 'Next.js' },
+    { id: 'app', kind: 'client', label: 'Mobile app', detail: 'React Native', icon: 'x-mobile' },
+    { id: 'edge', kind: 'gateway', label: 'Kong', detail: 'auth · rate limit' },
+    { id: 'core', kind: 'group', label: 'VPC prod' },
+    { id: 'checkout', kind: 'service', label: 'Checkout API', detail: 'Go · giữ giỏ, tạo đơn', parent: 'core', tone: 'accent' },
+    { id: 'orders-db', kind: 'database', label: 'orders', detail: 'Postgres 16', parent: 'core' },
+    { id: 'cart-cache', kind: 'cache', label: 'cart', detail: 'Redis · TTL 30 phút', parent: 'core' },
+    { id: 'events', kind: 'queue', label: 'order-events', detail: 'Kafka · 12 partitions', parent: 'core' },
+    { id: 'fulfil', kind: 'worker', label: 'Fulfilment worker', detail: 'gom đơn theo kho', parent: 'core' },
+    { id: 'notify', kind: 'worker', label: 'Notifier', detail: 'email · push', parent: 'core' },
+    { id: 'psp', kind: 'external', label: 'VNPay', detail: 'cổng thanh toán' },
+    { id: 'carrier', kind: 'external', label: 'GHN', detail: 'API vận đơn' },
+    { id: 'n-idem', kind: 'note', label: 'At-least-once: consumer phải idempotent theo order_id.' },
+  ],
+  edges: [
+    { from: 'web', to: 'edge' },
+    { from: 'app', to: 'edge' },
+    { from: 'edge', to: 'checkout' },
+    { from: 'checkout', to: 'cart-cache' },
+    { from: 'checkout', to: 'orders-db' },
+    { from: 'checkout', to: 'psp', label: 'tạo giao dịch' },
+    { from: 'checkout', to: 'events', label: 'order.created', style: 'dashed' },
+    { from: 'events', to: 'fulfil', style: 'dashed' },
+    { from: 'events', to: 'notify', style: 'dashed' },
+    { from: 'fulfil', to: 'carrier', label: 'tạo vận đơn' },
+    { from: 'n-idem', to: 'events' },
+  ],
+};
+
+export const SAMPLE_EN: Spec = {
+  title: 'Ordering: from checkout to delivery',
+  direction: 'RIGHT',
+  nodes: [
+    { id: 'web', kind: 'client', label: 'Web storefront', detail: 'Next.js' },
+    { id: 'app', kind: 'client', label: 'Mobile app', detail: 'React Native', icon: 'x-mobile' },
+    { id: 'edge', kind: 'gateway', label: 'Kong', detail: 'auth · rate limit' },
+    { id: 'core', kind: 'group', label: 'VPC prod' },
+    { id: 'checkout', kind: 'service', label: 'Checkout API', detail: 'Go · holds carts, creates orders', parent: 'core', tone: 'accent' },
+    { id: 'orders-db', kind: 'database', label: 'orders', detail: 'Postgres 16', parent: 'core' },
+    { id: 'cart-cache', kind: 'cache', label: 'cart', detail: 'Redis · TTL 30 min', parent: 'core' },
+    { id: 'events', kind: 'queue', label: 'order-events', detail: 'Kafka · 12 partitions', parent: 'core' },
+    { id: 'fulfil', kind: 'worker', label: 'Fulfilment worker', detail: 'batches by warehouse', parent: 'core' },
+    { id: 'notify', kind: 'worker', label: 'Notifier', detail: 'email · push', parent: 'core' },
+    { id: 'psp', kind: 'external', label: 'Stripe', detail: 'payments' },
+    { id: 'carrier', kind: 'external', label: 'DHL', detail: 'shipping API' },
+    { id: 'n-idem', kind: 'note', label: 'At-least-once: consumers are idempotent on order_id.' },
+  ],
+  edges: [
+    { from: 'web', to: 'edge' },
+    { from: 'app', to: 'edge' },
+    { from: 'edge', to: 'checkout' },
+    { from: 'checkout', to: 'cart-cache' },
+    { from: 'checkout', to: 'orders-db' },
+    { from: 'checkout', to: 'psp', label: 'create payment' },
+    { from: 'checkout', to: 'events', label: 'order.created', style: 'dashed' },
+    { from: 'events', to: 'fulfil', style: 'dashed' },
+    { from: 'events', to: 'notify', style: 'dashed' },
+    { from: 'fulfil', to: 'carrier', label: 'create shipment' },
+    { from: 'n-idem', to: 'events' },
+  ],
+};

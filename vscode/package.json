@@ -1,0 +1,54 @@
+{
+  "name": "xdev-draw",
+  "displayName": "xDev Draw",
+  "description": "System-design diagrams in VS Code: draw by hand or with Claude and Codex, read from your workspace, export 4K.",
+  "version": "0.1.0",
+  "publisher": "xdev-asia",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "xdevDraw.editor",
+        "displayName": "xDev Draw",
+        "selector": [
+          { "filenamePattern": "*.xdraw.json" }
+        ],
+        "priority": "default"
+      },
+      {
+        "viewType": "xdevDraw.editor",
+        "displayName": "xDev Draw",
+        "selector": [
+          { "filenamePattern": "*.drawio" },
+          { "filenamePattern": "*.drawio.png" },
+          { "filenamePattern": "*.drawio.svg" }
+        ],
+        "priority": "option"
+      }
+    ],
+    "commands": [
+      { "command": "xdevDraw.newDiagram", "title": "New diagram", "category": "xDev Draw" },
+      { "command": "xdevDraw.drawWorkspace", "title": "Draw the architecture of this workspace with AI", "category": "xDev Draw" },
+      { "command": "xdevDraw.open", "title": "Open the editor", "category": "xDev Draw" },
+      { "command": "xdevDraw.showLog", "title": "Show the log", "category": "xDev Draw" }
+    ],
+    "menus": {
+      "explorer/context": [
+        { "command": "xdevDraw.newDiagram", "when": "explorerResourceIsFolder", "group": "navigation@90" }
+      ]
+    }
+  }
+}

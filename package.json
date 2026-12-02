@@ -1,0 +1,41 @@
+{
+  "name": "xdev-draw",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "System-design diagram editor: SVG canvas, AI drawing through the local Claude Code and Codex CLIs, 4K export.",
+  "scripts": {
+    "dev": "concurrently -k -n server,web -c gray,cyan \"tsx watch server/index.ts\" \"vite\"",
+    "build": "tsc --noEmit && vite build",
+    "start": "tsx server/index.ts",
+    "agent": "tsx server/agent.ts",
+    "agent:autostart": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/agent-autostart.ps1",
+    "agent:autostart:remove": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/agent-autostart.ps1 -Remove",
+    "build:vscode": "vite build && node scripts/build-vscode.mjs",
+    "build:pages": "node scripts/build-pages.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.1.0",
+    "@fontsource/ibm-plex-sans": "^5.1.0",
+    "@xdev-asia/ui": "^4.17.1",
+    "elkjs": "^0.9.3",
+    "lucide-react": "^0.468.0",
+    "pdfjs-dist": "^4.10.38",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "ws": "^8.23.1",
+    "zustand": "^5.0.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/ws": "^8.18.2",
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3"
+  }
+}

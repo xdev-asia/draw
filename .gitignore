@@ -1,0 +1,13 @@
+node_modules
+dist
+*.log
+.env.agent
+.env.deploy
+# The team's own cluster deployment (hosts, registry, manifests): kept out of the public repository.
+deploy/internal
+build
+deploy/secret*.yaml
+.DS_Store
+scripts/icons-raw
+vscode/app
+vscode/*.vsix

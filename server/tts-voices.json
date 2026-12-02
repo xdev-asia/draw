@@ -1,0 +1,1202 @@
+{
+ "source": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/",
+ "voices": [
+  {
+   "id": "ar_JO-kareem-medium",
+   "locale": "ar_JO",
+   "lang": "ar",
+   "language": "العربية",
+   "region": "Jordan",
+   "name": "kareem",
+   "quality": "medium",
+   "onnx": {
+    "path": "ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx",
+    "size": 63201294,
+    "md5": "c0697df8a7fb180079cc5ac523f91a8e"
+   },
+   "json": {
+    "path": "ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx.json",
+    "size": 5024,
+    "md5": "dd70b31eb5a395907241b1e5367ace3a"
+   }
+  },
+  {
+   "id": "ca_ES-upc_ona-medium",
+   "locale": "ca_ES",
+   "lang": "ca",
+   "language": "Català",
+   "region": "Spain",
+   "name": "upc_ona",
+   "quality": "medium",
+   "onnx": {
+    "path": "ca/ca_ES/upc_ona/medium/ca_ES-upc_ona-medium.onnx",
+    "size": 63201294,
+    "md5": "58ff3b049b6b721a4c353a551ec5ef3a"
+   },
+   "json": {
+    "path": "ca/ca_ES/upc_ona/medium/ca_ES-upc_ona-medium.onnx.json",
+    "size": 4875,
+    "md5": "035e9eb642ab9fa1354f53a77877ae9b"
+   }
+  },
+  {
+   "id": "ca_ES-upc_pau-x_low",
+   "locale": "ca_ES",
+   "lang": "ca",
+   "language": "Català",
+   "region": "Spain",
+   "name": "upc_pau",
+   "quality": "x_low",
+   "onnx": {
+    "path": "ca/ca_ES/upc_pau/x_low/ca_ES-upc_pau-x_low.onnx",
+    "size": 28130791,
+    "md5": "504e8a643d5284fbfc95e9e392288b86"
+   },
+   "json": {
+    "path": "ca/ca_ES/upc_pau/x_low/ca_ES-upc_pau-x_low.onnx.json",
+    "size": 4159,
+    "md5": "0f6d8f5c3113d9443b9be1690c7a7d4c"
+   }
+  },
+  {
+   "id": "cs_CZ-jirka-medium",
+   "locale": "cs_CZ",
+   "lang": "cs",
+   "language": "Čeština",
+   "region": "Czech Republic",
+   "name": "jirka",
+   "quality": "medium",
+   "onnx": {
+    "path": "cs/cs_CZ/jirka/medium/cs_CZ-jirka-medium.onnx",
+    "size": 63201294,
+    "md5": "da2deb0a3f93226a3f9b6e40d43c46ca"
+   },
+   "json": {
+    "path": "cs/cs_CZ/jirka/medium/cs_CZ-jirka-medium.onnx.json",
+    "size": 5025,
+    "md5": "2762e45c5b084694093c683a5da7cf94"
+   }
+  },
+  {
+   "id": "cy_GB-gwryw_gogleddol-medium",
+   "locale": "cy_GB",
+   "lang": "cy",
+   "language": "Cymraeg",
+   "region": "Great Britain",
+   "name": "gwryw_gogleddol",
+   "quality": "medium",
+   "onnx": {
+    "path": "cy/cy_GB/gwryw_gogleddol/medium/cy_GB-gwryw_gogleddol-medium.onnx",
+    "size": 63511038,
+    "md5": "76ca79c170b0048b190758c3609e9ab9"
+   },
+   "json": {
+    "path": "cy/cy_GB/gwryw_gogleddol/medium/cy_GB-gwryw_gogleddol-medium.onnx.json",
+    "size": 4975,
+    "md5": "d780e83a324e9ce8c73146b9d066a283"
+   }
+  },
+  {
+   "id": "da_DK-talesyntese-medium",
+   "locale": "da_DK",
+   "lang": "da",
+   "language": "Dansk",
+   "region": "Denmark",
+   "name": "talesyntese",
+   "quality": "medium",
+   "onnx": {
+    "path": "da/da_DK/talesyntese/medium/da_DK-talesyntese-medium.onnx",
+    "size": 63201294,
+    "md5": "9c05494a3e0c1136337581e01222395d"
+   },
+   "json": {
+    "path": "da/da_DK/talesyntese/medium/da_DK-talesyntese-medium.onnx.json",
+    "size": 4878,
+    "md5": "8a56843f52992e490f062e68c14fa193"
+   }
+  },
+  {
+   "id": "de_DE-thorsten-medium",
+   "locale": "de_DE",
+   "lang": "de",
+   "language": "Deutsch",
+   "region": "Germany",
+   "name": "thorsten",
+   "quality": "medium",
+   "onnx": {
+    "path": "de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx",
+    "size": 63201294,
+    "md5": "a129b00fb3078df43c96bab6c94535c0"
+   },
+   "json": {
+    "path": "de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx.json",
+    "size": 4819,
+    "md5": "843a7bd7272724f750534dd5a26d1aad"
+   }
+  },
+  {
+   "id": "de_DE-karlsson-low",
+   "locale": "de_DE",
+   "lang": "de",
+   "language": "Deutsch",
+   "region": "Germany",
+   "name": "karlsson",
+   "quality": "low",
+   "onnx": {
+    "path": "de/de_DE/karlsson/low/de_DE-karlsson-low.onnx",
+    "size": 63104526,
+    "md5": "c94b5b8e8c7147b4b2c4a19ca5a3c41b"
+   },
+   "json": {
+    "path": "de/de_DE/karlsson/low/de_DE-karlsson-low.onnx.json",
+    "size": 4159,
+    "md5": "34efeb531752d0a71ef52eb46600d7bd"
+   }
+  },
+  {
+   "id": "el_GR-rapunzelina-low",
+   "locale": "el_GR",
+   "lang": "el",
+   "language": "Ελληνικά",
+   "region": "Greece",
+   "name": "rapunzelina",
+   "quality": "low",
+   "onnx": {
+    "path": "el/el_GR/rapunzelina/low/el_GR-rapunzelina-low.onnx",
+    "size": 63104526,
+    "md5": "04e0151b653bb64540b1cde027054140"
+   },
+   "json": {
+    "path": "el/el_GR/rapunzelina/low/el_GR-rapunzelina-low.onnx.json",
+    "size": 4198,
+    "md5": "8d6cd8a576008116be5281b13e1c7b45"
+   }
+  },
+  {
+   "id": "en_GB-alba-medium",
+   "locale": "en_GB",
+   "lang": "en",
+   "language": "English",
+   "region": "Great Britain",
+   "name": "alba",
+   "quality": "medium",
+   "onnx": {
+    "path": "en/en_GB/alba/medium/en_GB-alba-medium.onnx",
+    "size": 63201294,
+    "md5": "c07f313752bb3aba8061041666251654"
+   },
+   "json": {
+    "path": "en/en_GB/alba/medium/en_GB-alba-medium.onnx.json",
+    "size": 4888,
+    "md5": "dbb6f2ede31082710665221417906e13"
+   }
+  },
+  {
+   "id": "en_GB-alan-medium",
+   "locale": "en_GB",
+   "lang": "en",
+   "language": "English",
+   "region": "Great Britain",
+   "name": "alan",
+   "quality": "medium",
+   "onnx": {
+    "path": "en/en_GB/alan/medium/en_GB-alan-medium.onnx",
+    "size": 63201294,
+    "md5": "8f6b35eeb8ef6269021c6cb6d2414c9b"
+   },
+   "json": {
+    "path": "en/en_GB/alan/medium/en_GB-alan-medium.onnx.json",
+    "size": 4888,
+    "md5": "b11d9afd0a8f5372c42a52fbd6e021d4"
+   }
+  },
+  {
+   "id": "en_US-lessac-medium",
+   "locale": "en_US",
+   "lang": "en",
+   "language": "English",
+   "region": "United States",
+   "name": "lessac",
+   "quality": "medium",
+   "onnx": {
+    "path": "en/en_US/lessac/medium/en_US-lessac-medium.onnx",
+    "size": 63201294,
+    "md5": "2fc642b535197b6305c7c8f92dc8b24f"
+   },
+   "json": {
+    "path": "en/en_US/lessac/medium/en_US-lessac-medium.onnx.json",
+    "size": 4885,
+    "md5": "c1f2b7bddefe113f3255ff9ef234cfd3"
+   }
+  },
+  {
+   "id": "en_US-ryan-medium",
+   "locale": "en_US",
+   "lang": "en",
+   "language": "English",
+   "region": "United States",
+   "name": "ryan",
+   "quality": "medium",
+   "onnx": {
+    "path": "en/en_US/ryan/medium/en_US-ryan-medium.onnx",
+    "size": 63201294,
+    "md5": "8f06d3aff8ded5a7f13f907e6bec32ac"
+   },
+   "json": {
+    "path": "en/en_US/ryan/medium/en_US-ryan-medium.onnx.json",
+    "size": 4883,
+    "md5": "f173a2b5202b3e4128ccc3ed8195306c"
+   }
+  },
+  {
+   "id": "es_AR-daniela-high",
+   "locale": "es_AR",
+   "lang": "es",
+   "language": "Español",
+   "region": "Argentina",
+   "name": "daniela",
+   "quality": "high",
+   "onnx": {
+    "path": "es/es_AR/daniela/high/es_AR-daniela-high.onnx",
+    "size": 114199011,
+    "md5": "e373fb657c93877dbc438badeadff4cb"
+   },
+   "json": {
+    "path": "es/es_AR/daniela/high/es_AR-daniela-high.onnx.json",
+    "size": 7248,
+    "md5": "b68d699a1779d98ee94c0cd9a08ba95b"
+   }
+  },
+  {
+   "id": "es_ES-davefx-medium",
+   "locale": "es_ES",
+   "lang": "es",
+   "language": "Español",
+   "region": "Spain",
+   "name": "davefx",
+   "quality": "medium",
+   "onnx": {
+    "path": "es/es_ES/davefx/medium/es_ES-davefx-medium.onnx",
+    "size": 63201294,
+    "md5": "dc515cd4ecc5f6f72fe14a941188fc9c"
+   },
+   "json": {
+    "path": "es/es_ES/davefx/medium/es_ES-davefx-medium.onnx.json",
+    "size": 4817,
+    "md5": "dd157b5eaf6930bf949cf416d9a9307a"
+   }
+  },
+  {
+   "id": "es_ES-mls_10246-low",
+   "locale": "es_ES",
+   "lang": "es",
+   "language": "Español",
+   "region": "Spain",
+   "name": "mls_10246",
+   "quality": "low",
+   "onnx": {
+    "path": "es/es_ES/mls_10246/low/es_ES-mls_10246-low.onnx",
+    "size": 63104526,
+    "md5": "ab8e93c9d2714fd4481fbca4e2a38891"
+   },
+   "json": {
+    "path": "es/es_ES/mls_10246/low/es_ES-mls_10246-low.onnx.json",
+    "size": 4160,
+    "md5": "8948a322c81cae2bc5fb1b9bbbc4961e"
+   }
+  },
+  {
+   "id": "es_MX-ald-medium",
+   "locale": "es_MX",
+   "lang": "es",
+   "language": "Español",
+   "region": "Mexico",
+   "name": "ald",
+   "quality": "medium",
+   "onnx": {
+    "path": "es/es_MX/ald/medium/es_MX-ald-medium.onnx",
+    "size": 63201294,
+    "md5": "86374058e59b41ac3b7fe4181e1daad6"
+   },
+   "json": {
+    "path": "es/es_MX/ald/medium/es_MX-ald-medium.onnx.json",
+    "size": 4889,
+    "md5": "31c5463bf001d6e69bf57fc5916c0908"
+   }
+  },
+  {
+   "id": "es_MX-claude-high",
+   "locale": "es_MX",
+   "lang": "es",
+   "language": "Español",
+   "region": "Mexico",
+   "name": "claude",
+   "quality": "high",
+   "onnx": {
+    "path": "es/es_MX/claude/high/es_MX-claude-high.onnx",
+    "size": 63122309,
+    "md5": "cb1966e0ff20ca3aa010f6c9a0ce296a"
+   },
+   "json": {
+    "path": "es/es_MX/claude/high/es_MX-claude-high.onnx.json",
+    "size": 4963,
+    "md5": "36882201922fabb409f18d284af3eddd"
+   }
+  },
+  {
+   "id": "fa_IR-amir-medium",
+   "locale": "fa_IR",
+   "lang": "fa",
+   "language": "فارسی",
+   "region": "Iran",
+   "name": "amir",
+   "quality": "medium",
+   "onnx": {
+    "path": "fa/fa_IR/amir/medium/fa_IR-amir-medium.onnx",
+    "size": 63531379,
+    "md5": "7c0598c9726427869e1e86447b333539"
+   },
+   "json": {
+    "path": "fa/fa_IR/amir/medium/fa_IR-amir-medium.onnx.json",
+    "size": 4958,
+    "md5": "48c5e81f5aa4e1c5eba3dda0be403b58"
+   }
+  },
+  {
+   "id": "fa_IR-ganji-medium",
+   "locale": "fa_IR",
+   "lang": "fa",
+   "language": "فارسی",
+   "region": "Iran",
+   "name": "ganji",
+   "quality": "medium",
+   "onnx": {
+    "path": "fa/fa_IR/ganji/medium/fa_IR-ganji-medium.onnx",
+    "size": 63516050,
+    "md5": "b50577af60b986135b37edaeaabb01b9"
+   },
+   "json": {
+    "path": "fa/fa_IR/ganji/medium/fa_IR-ganji-medium.onnx.json",
+    "size": 4958,
+    "md5": "717462455e6abf8a4b8ea2365faaa41c"
+   }
+  },
+  {
+   "id": "fi_FI-harri-medium",
+   "locale": "fi_FI",
+   "lang": "fi",
+   "language": "Suomi",
+   "region": "Finland",
+   "name": "harri",
+   "quality": "medium",
+   "onnx": {
+    "path": "fi/fi_FI/harri/medium/fi_FI-harri-medium.onnx",
+    "size": 63201294,
+    "md5": "8e96b9e765f8db3e910943520aa0f475"
+   },
+   "json": {
+    "path": "fi/fi_FI/harri/medium/fi_FI-harri-medium.onnx.json",
+    "size": 4873,
+    "md5": "d944b7607e545ee3a0d06887c3e4ccc4"
+   }
+  },
+  {
+   "id": "fr_FR-siwis-medium",
+   "locale": "fr_FR",
+   "lang": "fr",
+   "language": "Français",
+   "region": "France",
+   "name": "siwis",
+   "quality": "medium",
+   "onnx": {
+    "path": "fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx",
+    "size": 63201294,
+    "md5": "20e876e8c839e9b11a26085858f2300c"
+   },
+   "json": {
+    "path": "fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx.json",
+    "size": 4875,
+    "md5": "a407e7e6901feb79c2ea2a5466076cce"
+   }
+  },
+  {
+   "id": "fr_FR-tom-medium",
+   "locale": "fr_FR",
+   "lang": "fr",
+   "language": "Français",
+   "region": "France",
+   "name": "tom",
+   "quality": "medium",
+   "onnx": {
+    "path": "fr/fr_FR/tom/medium/fr_FR-tom-medium.onnx",
+    "size": 63511038,
+    "md5": "5b460c2394a871e675f5c798af149412"
+   },
+   "json": {
+    "path": "fr/fr_FR/tom/medium/fr_FR-tom-medium.onnx.json",
+    "size": 4959,
+    "md5": "964d58602df7adf76c2401b070f68ea2"
+   }
+  },
+  {
+   "id": "hi_IN-pratham-medium",
+   "locale": "hi_IN",
+   "lang": "hi",
+   "language": "हिन्दी",
+   "region": "India",
+   "name": "pratham",
+   "quality": "medium",
+   "onnx": {
+    "path": "hi/hi_IN/pratham/medium/hi_IN-pratham-medium.onnx",
+    "size": 63516050,
+    "md5": "f1e5a629a9e533a7155910530109eb86"
+   },
+   "json": {
+    "path": "hi/hi_IN/pratham/medium/hi_IN-pratham-medium.onnx.json",
+    "size": 4970,
+    "md5": "ab655cdad90f1939f00d1b3aaf440e99"
+   }
+  },
+  {
+   "id": "hi_IN-priyamvada-medium",
+   "locale": "hi_IN",
+   "lang": "hi",
+   "language": "हिन्दी",
+   "region": "India",
+   "name": "priyamvada",
+   "quality": "medium",
+   "onnx": {
+    "path": "hi/hi_IN/priyamvada/medium/hi_IN-priyamvada-medium.onnx",
+    "size": 63516050,
+    "md5": "7d5e20c2d1e72de8ed772f222e679626"
+   },
+   "json": {
+    "path": "hi/hi_IN/priyamvada/medium/hi_IN-priyamvada-medium.onnx.json",
+    "size": 4973,
+    "md5": "599ca4dc5d421a9c66692433f618e080"
+   }
+  },
+  {
+   "id": "hu_HU-anna-medium",
+   "locale": "hu_HU",
+   "lang": "hu",
+   "language": "Magyar",
+   "region": "Hungary",
+   "name": "anna",
+   "quality": "medium",
+   "onnx": {
+    "path": "hu/hu_HU/anna/medium/hu_HU-anna-medium.onnx",
+    "size": 63201294,
+    "md5": "3796f9fa28bd8d390d17828e2e2e952d"
+   },
+   "json": {
+    "path": "hu/hu_HU/anna/medium/hu_HU-anna-medium.onnx.json",
+    "size": 5018,
+    "md5": "ae63867e2c2cb6695555a17bdee8b751"
+   }
+  },
+  {
+   "id": "hu_HU-berta-medium",
+   "locale": "hu_HU",
+   "lang": "hu",
+   "language": "Magyar",
+   "region": "Hungary",
+   "name": "berta",
+   "quality": "medium",
+   "onnx": {
+    "path": "hu/hu_HU/berta/medium/hu_HU-berta-medium.onnx",
+    "size": 63201294,
+    "md5": "a94cc2562ba892f462cb502f9d3c3ca3"
+   },
+   "json": {
+    "path": "hu/hu_HU/berta/medium/hu_HU-berta-medium.onnx.json",
+    "size": 4961,
+    "md5": "1f722cc72f330e3ba0222c6a94a527fa"
+   }
+  },
+  {
+   "id": "is_IS-bui-medium",
+   "locale": "is_IS",
+   "lang": "is",
+   "language": "íslenska",
+   "region": "Iceland",
+   "name": "bui",
+   "quality": "medium",
+   "onnx": {
+    "path": "is/is_IS/bui/medium/is_IS-bui-medium.onnx",
+    "size": 76495465,
+    "md5": "08332bb41a67b52a3361bd1e8e36fb10"
+   },
+   "json": {
+    "path": "is/is_IS/bui/medium/is_IS-bui-medium.onnx.json",
+    "size": 4162,
+    "md5": "dae8bd862a11dd826a01d262d8fe62cf"
+   }
+  },
+  {
+   "id": "is_IS-salka-medium",
+   "locale": "is_IS",
+   "lang": "is",
+   "language": "íslenska",
+   "region": "Iceland",
+   "name": "salka",
+   "quality": "medium",
+   "onnx": {
+    "path": "is/is_IS/salka/medium/is_IS-salka-medium.onnx",
+    "size": 76495465,
+    "md5": "5967c9456b931d6123687d7b78fd81a7"
+   },
+   "json": {
+    "path": "is/is_IS/salka/medium/is_IS-salka-medium.onnx.json",
+    "size": 4164,
+    "md5": "ce262d355da30218152cbc256b0f2b69"
+   }
+  },
+  {
+   "id": "it_IT-paola-medium",
+   "locale": "it_IT",
+   "lang": "it",
+   "language": "Italiano",
+   "region": "Italy",
+   "name": "paola",
+   "quality": "medium",
+   "onnx": {
+    "path": "it/it_IT/paola/medium/it_IT-paola-medium.onnx",
+    "size": 63511038,
+    "md5": "3a44e73b12ca5d0c21a72e388b5847c8"
+   },
+   "json": {
+    "path": "it/it_IT/paola/medium/it_IT-paola-medium.onnx.json",
+    "size": 7099,
+    "md5": "cd471a3757c88a7a4baee6207248b5d5"
+   }
+  },
+  {
+   "id": "it_IT-riccardo-x_low",
+   "locale": "it_IT",
+   "lang": "it",
+   "language": "Italiano",
+   "region": "Italy",
+   "name": "riccardo",
+   "quality": "x_low",
+   "onnx": {
+    "path": "it/it_IT/riccardo/x_low/it_IT-riccardo-x_low.onnx",
+    "size": 28130791,
+    "md5": "2c564b67f6bfaf3ad02d28ab528929b8"
+   },
+   "json": {
+    "path": "it/it_IT/riccardo/x_low/it_IT-riccardo-x_low.onnx.json",
+    "size": 4161,
+    "md5": "ed24cd550b79acbdc337e519849e9636"
+   }
+  },
+  {
+   "id": "ka_GE-natia-medium",
+   "locale": "ka_GE",
+   "lang": "ka",
+   "language": "ქართული ენა",
+   "region": "Georgia",
+   "name": "natia",
+   "quality": "medium",
+   "onnx": {
+    "path": "ka/ka_GE/natia/medium/ka_GE-natia-medium.onnx",
+    "size": 63201294,
+    "md5": "83bd40f8d176a83d3d8d605fada2a5e7"
+   },
+   "json": {
+    "path": "ka/ka_GE/natia/medium/ka_GE-natia-medium.onnx.json",
+    "size": 4842,
+    "md5": "f992d9a6887cce43e707119e66c0db55"
+   }
+  },
+  {
+   "id": "kk_KZ-iseke-x_low",
+   "locale": "kk_KZ",
+   "lang": "kk",
+   "language": "қазақша",
+   "region": "Kazakhstan",
+   "name": "iseke",
+   "quality": "x_low",
+   "onnx": {
+    "path": "kk/kk_KZ/iseke/x_low/kk_KZ-iseke-x_low.onnx",
+    "size": 28130791,
+    "md5": "1674f3f4ce48981d77e500741afa4ff9"
+   },
+   "json": {
+    "path": "kk/kk_KZ/iseke/x_low/kk_KZ-iseke-x_low.onnx.json",
+    "size": 4168,
+    "md5": "bc9832bc17f9d64367ee3bfb64f7f944"
+   }
+  },
+  {
+   "id": "kk_KZ-raya-x_low",
+   "locale": "kk_KZ",
+   "lang": "kk",
+   "language": "қазақша",
+   "region": "Kazakhstan",
+   "name": "raya",
+   "quality": "x_low",
+   "onnx": {
+    "path": "kk/kk_KZ/raya/x_low/kk_KZ-raya-x_low.onnx",
+    "size": 28130791,
+    "md5": "476ecc32e07cad26572a50f26d0ebe28"
+   },
+   "json": {
+    "path": "kk/kk_KZ/raya/x_low/kk_KZ-raya-x_low.onnx.json",
+    "size": 4167,
+    "md5": "cc696dbf95d53a280b6805d81b4eac64"
+   }
+  },
+  {
+   "id": "lb_LU-marylux-medium",
+   "locale": "lb_LU",
+   "lang": "lb",
+   "language": "Lëtzebuergesch",
+   "region": "Luxembourg",
+   "name": "marylux",
+   "quality": "medium",
+   "onnx": {
+    "path": "lb/lb_LU/marylux/medium/lb_LU-marylux-medium.onnx",
+    "size": 63201294,
+    "md5": "966856e665a46cee45cb0cd2c475f8d5"
+   },
+   "json": {
+    "path": "lb/lb_LU/marylux/medium/lb_LU-marylux-medium.onnx.json",
+    "size": 4979,
+    "md5": "aea98b0e4fecaa0b3b7adc2048561095"
+   }
+  },
+  {
+   "id": "lv_LV-aivars-medium",
+   "locale": "lv_LV",
+   "lang": "lv",
+   "language": "Latviešu",
+   "region": "Latvia",
+   "name": "aivars",
+   "quality": "medium",
+   "onnx": {
+    "path": "lv/lv_LV/aivars/medium/lv_LV-aivars-medium.onnx",
+    "size": 63511038,
+    "md5": "5b48c6f958aea5b7e9ff34f6a10882dd"
+   },
+   "json": {
+    "path": "lv/lv_LV/aivars/medium/lv_LV-aivars-medium.onnx.json",
+    "size": 7242,
+    "md5": "7264f291326a66e8055e3a48fdd0bf55"
+   }
+  },
+  {
+   "id": "ml_IN-arjun-medium",
+   "locale": "ml_IN",
+   "lang": "ml",
+   "language": "മലയാളം",
+   "region": "India",
+   "name": "arjun",
+   "quality": "medium",
+   "onnx": {
+    "path": "ml/ml_IN/arjun/medium/ml_IN-arjun-medium.onnx",
+    "size": 62950044,
+    "md5": "4f20109c108aa80f46df85ab9cda5daa"
+   },
+   "json": {
+    "path": "ml/ml_IN/arjun/medium/ml_IN-arjun-medium.onnx.json",
+    "size": 5044,
+    "md5": "18454efcad5bb889ee4cb1cb035993f5"
+   }
+  },
+  {
+   "id": "ml_IN-meera-medium",
+   "locale": "ml_IN",
+   "lang": "ml",
+   "language": "മലയാളം",
+   "region": "India",
+   "name": "meera",
+   "quality": "medium",
+   "onnx": {
+    "path": "ml/ml_IN/meera/medium/ml_IN-meera-medium.onnx",
+    "size": 62950044,
+    "md5": "3eb7b05d25c1551f7a7cec1e1c153b1f"
+   },
+   "json": {
+    "path": "ml/ml_IN/meera/medium/ml_IN-meera-medium.onnx.json",
+    "size": 5045,
+    "md5": "64c2eee28c62e3a072ccc2ea3d812748"
+   }
+  },
+  {
+   "id": "ne_NP-chitwan-medium",
+   "locale": "ne_NP",
+   "lang": "ne",
+   "language": "नेपाली",
+   "region": "Nepal",
+   "name": "chitwan",
+   "quality": "medium",
+   "onnx": {
+    "path": "ne/ne_NP/chitwan/medium/ne_NP-chitwan-medium.onnx",
+    "size": 62950044,
+    "md5": "74cdb5b32816c366af74b55ed7494e25"
+   },
+   "json": {
+    "path": "ne/ne_NP/chitwan/medium/ne_NP-chitwan-medium.onnx.json",
+    "size": 5043,
+    "md5": "7ddc520e24a862016f6d22cde4b70ac1"
+   }
+  },
+  {
+   "id": "nl_BE-nathalie-medium",
+   "locale": "nl_BE",
+   "lang": "nl",
+   "language": "Nederlands",
+   "region": "Belgium",
+   "name": "nathalie",
+   "quality": "medium",
+   "onnx": {
+    "path": "nl/nl_BE/nathalie/medium/nl_BE-nathalie-medium.onnx",
+    "size": 63201294,
+    "md5": "ab0c38b5f66764b59ad9e3e98b1c2172"
+   },
+   "json": {
+    "path": "nl/nl_BE/nathalie/medium/nl_BE-nathalie-medium.onnx.json",
+    "size": 4879,
+    "md5": "13c6e6c9511447e1906c25748a93f0bd"
+   }
+  },
+  {
+   "id": "nl_BE-rdh-medium",
+   "locale": "nl_BE",
+   "lang": "nl",
+   "language": "Nederlands",
+   "region": "Belgium",
+   "name": "rdh",
+   "quality": "medium",
+   "onnx": {
+    "path": "nl/nl_BE/rdh/medium/nl_BE-rdh-medium.onnx",
+    "size": 63104526,
+    "md5": "33d3469d745677ec4d7e96eb4145b09e"
+   },
+   "json": {
+    "path": "nl/nl_BE/rdh/medium/nl_BE-rdh-medium.onnx.json",
+    "size": 4159,
+    "md5": "4a7629a2d00a62e72b8692f7a19135f1"
+   }
+  },
+  {
+   "id": "nl_NL-pim-medium",
+   "locale": "nl_NL",
+   "lang": "nl",
+   "language": "Nederlands",
+   "region": "Netherlands",
+   "name": "pim",
+   "quality": "medium",
+   "onnx": {
+    "path": "nl/nl_NL/pim/medium/nl_NL-pim-medium.onnx",
+    "size": 63516050,
+    "md5": "190b3e6463a931d3c583d2fa7cd0e4a0"
+   },
+   "json": {
+    "path": "nl/nl_NL/pim/medium/nl_NL-pim-medium.onnx.json",
+    "size": 5037,
+    "md5": "c4d22097fefa2afe275b9bb6ff4db865"
+   }
+  },
+  {
+   "id": "nl_NL-ronnie-medium",
+   "locale": "nl_NL",
+   "lang": "nl",
+   "language": "Nederlands",
+   "region": "Netherlands",
+   "name": "ronnie",
+   "quality": "medium",
+   "onnx": {
+    "path": "nl/nl_NL/ronnie/medium/nl_NL-ronnie-medium.onnx",
+    "size": 62950044,
+    "md5": "f74c8e7779cb05f935367d661de5b380"
+   },
+   "json": {
+    "path": "nl/nl_NL/ronnie/medium/nl_NL-ronnie-medium.onnx.json",
+    "size": 5040,
+    "md5": "6bd4d32724d8c68926ce7b5012370e61"
+   }
+  },
+  {
+   "id": "no_NO-talesyntese-medium",
+   "locale": "no_NO",
+   "lang": "no",
+   "language": "Norsk",
+   "region": "Norway",
+   "name": "talesyntese",
+   "quality": "medium",
+   "onnx": {
+    "path": "no/no_NO/talesyntese/medium/no_NO-talesyntese-medium.onnx",
+    "size": 63201294,
+    "md5": "9fc876e7edc6593086b4f2f34889f44b"
+   },
+   "json": {
+    "path": "no/no_NO/talesyntese/medium/no_NO-talesyntese-medium.onnx.json",
+    "size": 4880,
+    "md5": "94b938e1bd319e6a084dc8380fb53619"
+   }
+  },
+  {
+   "id": "pl_PL-darkman-medium",
+   "locale": "pl_PL",
+   "lang": "pl",
+   "language": "Polski",
+   "region": "Poland",
+   "name": "darkman",
+   "quality": "medium",
+   "onnx": {
+    "path": "pl/pl_PL/darkman/medium/pl_PL-darkman-medium.onnx",
+    "size": 63201294,
+    "md5": "27bf2d71e934b112657544fd0b100a7a"
+   },
+   "json": {
+    "path": "pl/pl_PL/darkman/medium/pl_PL-darkman-medium.onnx.json",
+    "size": 4816,
+    "md5": "1c13180312cca98cb75ca39b31972056"
+   }
+  },
+  {
+   "id": "pl_PL-gosia-medium",
+   "locale": "pl_PL",
+   "lang": "pl",
+   "language": "Polski",
+   "region": "Poland",
+   "name": "gosia",
+   "quality": "medium",
+   "onnx": {
+    "path": "pl/pl_PL/gosia/medium/pl_PL-gosia-medium.onnx",
+    "size": 63201294,
+    "md5": "ecf817530e575025166e454adde1f382"
+   },
+   "json": {
+    "path": "pl/pl_PL/gosia/medium/pl_PL-gosia-medium.onnx.json",
+    "size": 4814,
+    "md5": "e57055b9eec14e570617af2b716bd5c3"
+   }
+  },
+  {
+   "id": "pt_BR-faber-medium",
+   "locale": "pt_BR",
+   "lang": "pt",
+   "language": "Português",
+   "region": "Brazil",
+   "name": "faber",
+   "quality": "medium",
+   "onnx": {
+    "path": "pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx",
+    "size": 63201294,
+    "md5": "e0724a2f07965f6523d2a1e96b488a4c"
+   },
+   "json": {
+    "path": "pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx.json",
+    "size": 4855,
+    "md5": "a1258e1e113c47d9a1486a9bef1daab4"
+   }
+  },
+  {
+   "id": "pt_BR-cadu-medium",
+   "locale": "pt_BR",
+   "lang": "pt",
+   "language": "Português",
+   "region": "Brazil",
+   "name": "cadu",
+   "quality": "medium",
+   "onnx": {
+    "path": "pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx",
+    "size": 62950044,
+    "md5": "6f3a6e23694c9088e3696a15191af2cc"
+   },
+   "json": {
+    "path": "pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx.json",
+    "size": 5040,
+    "md5": "3d35f13df6a2f7dc9b7b7924befbe7bb"
+   }
+  },
+  {
+   "id": "pt_PT-tugão-medium",
+   "locale": "pt_PT",
+   "lang": "pt",
+   "language": "Português",
+   "region": "Portugal",
+   "name": "tugão",
+   "quality": "medium",
+   "onnx": {
+    "path": "pt/pt_PT/tugão/medium/pt_PT-tugão-medium.onnx",
+    "size": 63201294,
+    "md5": "0642048511ffe36c3b519520614b53f4"
+   },
+   "json": {
+    "path": "pt/pt_PT/tugão/medium/pt_PT-tugão-medium.onnx.json",
+    "size": 5026,
+    "md5": "c4113a1da477aa6db28420454c142ebd"
+   }
+  },
+  {
+   "id": "ro_RO-mihai-medium",
+   "locale": "ro_RO",
+   "lang": "ro",
+   "language": "Română",
+   "region": "Romania",
+   "name": "mihai",
+   "quality": "medium",
+   "onnx": {
+    "path": "ro/ro_RO/mihai/medium/ro_RO-mihai-medium.onnx",
+    "size": 63201294,
+    "md5": "45f4253916c93d3d05ad3fe1b07ea4f3"
+   },
+   "json": {
+    "path": "ro/ro_RO/mihai/medium/ro_RO-mihai-medium.onnx.json",
+    "size": 4877,
+    "md5": "f820f8ba65a8646c68792be581b85144"
+   }
+  },
+  {
+   "id": "ru_RU-irina-medium",
+   "locale": "ru_RU",
+   "lang": "ru",
+   "language": "Русский",
+   "region": "Russia",
+   "name": "irina",
+   "quality": "medium",
+   "onnx": {
+    "path": "ru/ru_RU/irina/medium/ru_RU-irina-medium.onnx",
+    "size": 63201294,
+    "md5": "21fbe77fdc68bdc35d7adb6bf4f52199"
+   },
+   "json": {
+    "path": "ru/ru_RU/irina/medium/ru_RU-irina-medium.onnx.json",
+    "size": 4765,
+    "md5": "e239bb7f22d5de4a44ec6b1cb6c06bb5"
+   }
+  },
+  {
+   "id": "ru_RU-denis-medium",
+   "locale": "ru_RU",
+   "lang": "ru",
+   "language": "Русский",
+   "region": "Russia",
+   "name": "denis",
+   "quality": "medium",
+   "onnx": {
+    "path": "ru/ru_RU/denis/medium/ru_RU-denis-medium.onnx",
+    "size": 63201294,
+    "md5": "76c2f14e521fef3ed574f97ad492728e"
+   },
+   "json": {
+    "path": "ru/ru_RU/denis/medium/ru_RU-denis-medium.onnx.json",
+    "size": 4823,
+    "md5": "e3df5957c07647cab05cf9910ef3ede0"
+   }
+  },
+  {
+   "id": "sk_SK-lili-medium",
+   "locale": "sk_SK",
+   "lang": "sk",
+   "language": "Slovenčina",
+   "region": "Slovakia",
+   "name": "lili",
+   "quality": "medium",
+   "onnx": {
+    "path": "sk/sk_SK/lili/medium/sk_SK-lili-medium.onnx",
+    "size": 63201294,
+    "md5": "836e078518042448bda8416a8ea52984"
+   },
+   "json": {
+    "path": "sk/sk_SK/lili/medium/sk_SK-lili-medium.onnx.json",
+    "size": 4963,
+    "md5": "e49cbd13cb5ce5b8f7e1c1479ec2cc91"
+   }
+  },
+  {
+   "id": "sl_SI-artur-medium",
+   "locale": "sl_SI",
+   "lang": "sl",
+   "language": "Slovenščina",
+   "region": "Slovenia",
+   "name": "artur",
+   "quality": "medium",
+   "onnx": {
+    "path": "sl/sl_SI/artur/medium/sl_SI-artur-medium.onnx",
+    "size": 63200492,
+    "md5": "ca0aac61139e446bebf98561e8cf9407"
+   },
+   "json": {
+    "path": "sl/sl_SI/artur/medium/sl_SI-artur-medium.onnx.json",
+    "size": 4970,
+    "md5": "8683796803bce4e9131eec00a93251ad"
+   }
+  },
+  {
+   "id": "sv_SE-lisa-medium",
+   "locale": "sv_SE",
+   "lang": "sv",
+   "language": "Svenska",
+   "region": "Sweden",
+   "name": "lisa",
+   "quality": "medium",
+   "onnx": {
+    "path": "sv/sv_SE/lisa/medium/sv_SE-lisa-medium.onnx",
+    "size": 63511038,
+    "md5": "46398d70bbb12d033e15e601a92cd711"
+   },
+   "json": {
+    "path": "sv/sv_SE/lisa/medium/sv_SE-lisa-medium.onnx.json",
+    "size": 7239,
+    "md5": "1a768f208277aa835e203a969df71345"
+   }
+  },
+  {
+   "id": "sv_SE-nst-medium",
+   "locale": "sv_SE",
+   "lang": "sv",
+   "language": "Svenska",
+   "region": "Sweden",
+   "name": "nst",
+   "quality": "medium",
+   "onnx": {
+    "path": "sv/sv_SE/nst/medium/sv_SE-nst-medium.onnx",
+    "size": 63104526,
+    "md5": "20266cf58e93ca2140444b77398aea04"
+   },
+   "json": {
+    "path": "sv/sv_SE/nst/medium/sv_SE-nst-medium.onnx.json",
+    "size": 4157,
+    "md5": "3a95d9b88bb3214bf4d0d7fcf8a1aea9"
+   }
+  },
+  {
+   "id": "sw_CD-lanfrica-medium",
+   "locale": "sw_CD",
+   "lang": "sw",
+   "language": "Kiswahili",
+   "region": "Democratic Republic of the Congo",
+   "name": "lanfrica",
+   "quality": "medium",
+   "onnx": {
+    "path": "sw/sw_CD/lanfrica/medium/sw_CD-lanfrica-medium.onnx",
+    "size": 63201294,
+    "md5": "7b28078f0e76cb201dc8b512ea4bf4d6"
+   },
+   "json": {
+    "path": "sw/sw_CD/lanfrica/medium/sw_CD-lanfrica-medium.onnx.json",
+    "size": 4905,
+    "md5": "fee67ee6bbb0ad9d9376b0d1cf2923d1"
+   }
+  },
+  {
+   "id": "tr_TR-dfki-medium",
+   "locale": "tr_TR",
+   "lang": "tr",
+   "language": "Türkçe",
+   "region": "Turkey",
+   "name": "dfki",
+   "quality": "medium",
+   "onnx": {
+    "path": "tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx",
+    "size": 63201294,
+    "md5": "f51287b350a042dd8d67b2b215145e5a"
+   },
+   "json": {
+    "path": "tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx.json",
+    "size": 4960,
+    "md5": "683c97d5bf7588abb4d7b9ff556c9466"
+   }
+  },
+  {
+   "id": "tr_TR-fahrettin-medium",
+   "locale": "tr_TR",
+   "lang": "tr",
+   "language": "Türkçe",
+   "region": "Turkey",
+   "name": "fahrettin",
+   "quality": "medium",
+   "onnx": {
+    "path": "tr/tr_TR/fahrettin/medium/tr_TR-fahrettin-medium.onnx",
+    "size": 63201294,
+    "md5": "3ab8730ec3a132c79c74a45c451372f8"
+   },
+   "json": {
+    "path": "tr/tr_TR/fahrettin/medium/tr_TR-fahrettin-medium.onnx.json",
+    "size": 5022,
+    "md5": "38b7beb509cb459da3c8f95841a59435"
+   }
+  },
+  {
+   "id": "uk_UA-lada-x_low",
+   "locale": "uk_UA",
+   "lang": "uk",
+   "language": "украї́нська мо́ва",
+   "region": "Ukraine",
+   "name": "lada",
+   "quality": "x_low",
+   "onnx": {
+    "path": "uk/uk_UA/lada/x_low/uk_UA-lada-x_low.onnx",
+    "size": 20628813,
+    "md5": "b84110e3923d64cdd4e0056a22090557"
+   },
+   "json": {
+    "path": "uk/uk_UA/lada/x_low/uk_UA-lada-x_low.onnx.json",
+    "size": 4186,
+    "md5": "c447c945fa6abcde575333fa479e005d"
+   }
+  },
+  {
+   "id": "vi_VN-vais1000-medium",
+   "locale": "vi_VN",
+   "lang": "vi",
+   "language": "Tiếng Việt",
+   "region": "Vietnam",
+   "name": "vais1000",
+   "quality": "medium",
+   "onnx": {
+    "path": "vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx",
+    "size": 63201294,
+    "md5": "5e42428c4f6131f75557cf156c9c1526"
+   },
+   "json": {
+    "path": "vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx.json",
+    "size": 4860,
+    "md5": "5ec9669253541d64ba97f60e422f1ad0"
+   }
+  },
+  {
+   "id": "vi_VN-25hours_single-low",
+   "locale": "vi_VN",
+   "lang": "vi",
+   "language": "Tiếng Việt",
+   "region": "Vietnam",
+   "name": "25hours_single",
+   "quality": "low",
+   "onnx": {
+    "path": "vi/vi_VN/25hours_single/low/vi_VN-25hours_single-low.onnx",
+    "size": 63104526,
+    "md5": "54ff8fb35b0084336377ddd10717e1fa"
+   },
+   "json": {
+    "path": "vi/vi_VN/25hours_single/low/vi_VN-25hours_single-low.onnx.json",
+    "size": 4176,
+    "md5": "d626bc458e9eb1a12650709bfc89d4a2"
+   }
+  },
+  {
+   "id": "zh_CN-huayan-medium",
+   "locale": "zh_CN",
+   "lang": "zh",
+   "language": "简体中文",
+   "region": "China",
+   "name": "huayan",
+   "quality": "medium",
+   "onnx": {
+    "path": "zh/zh_CN/huayan/medium/zh_CN-huayan-medium.onnx",
+    "size": 63201294,
+    "md5": "40cdb7930ff91b81574d5f0489e076ea"
+   },
+   "json": {
+    "path": "zh/zh_CN/huayan/medium/zh_CN-huayan-medium.onnx.json",
+    "size": 4822,
+    "md5": "1fda3ec1d0d3a5a74064397ea8fe0af0"
+   }
+  }
+ ]
+}
