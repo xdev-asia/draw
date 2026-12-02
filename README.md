@@ -175,6 +175,22 @@ line and the timer wait until the camera has landed. After the last step it zoom
 closing the player returns to the view you had. A wheel or a pan during a move hands the view back to you; with
 reduced motion set in the system, the camera jumps instead of flying.
 
+**Present** (the button next to Run flow, Shift+P, or the expand button in the player): the flow becomes a full-screen
+talk.
+- The editor steps aside: panels, toolbar and grid are hidden, the page goes full screen, and the canvas only pans.
+- A title card shows the diagram's name and the number of steps, while the diagram builds in: nodes rise in from
+  left to right, then the arrows draw themselves.
+- Each step gets a spotlight: the two ends and the arrow at full strength, the step before half, the rest faint. A
+  glowing comet runs along the arrow and the target node pulses when it arrives. The camera is always guided.
+- A progress bar at the top shows one segment per step. The controls stay out of the way and appear only when the
+  mouse moves.
+- After the last step comes an end card with Replay and Exit. Esc (or leaving full screen) ends the presentation and
+  brings back the editor and the view you had.
+- Colours follow the diagram's theme. **Midnight** (dark navy with a soft neon glow on cards and arrows) is made for
+  projectors and dark rooms.
+
+The same build-in plays when the AI finishes a drawing, so a new diagram appears instead of popping in.
+
 Subtitles and narration:
 - **CC** shows each step's narration as a subtitle under the canvas. The speaker button reads it aloud; with the voice
   on, the next step waits for the current line to finish.
@@ -339,7 +355,7 @@ them. In the app, the icon picker's "Codex draws an icon" draws a one-off icon f
 
 Space + drag: pan · Ctrl + wheel: zoom · Shift+1: zoom to fit · double-click or Enter: rename ·
 Tab: add a connected node · Ctrl+S: save · Ctrl+Shift+S: save as · Ctrl+Z / Ctrl+Shift+Z · Ctrl+D: duplicate · Delete: delete ·
-arrow keys: nudge 1 px (Shift: 10 px).
+arrow keys: nudge 1 px (Shift: 10 px) · P: Run flow · Shift+P: present.
 
 ## License
 

@@ -14,6 +14,8 @@ import { addEdge, addPreset, dropRoutes, insertNode, patchEdge, patchNode, remov
 import { THEMES } from '../themes';
 import { actions, addText, viewCenter } from './actions';
 import { ContextMenu } from './ContextMenu';
+import { reveal as buildIn } from './reveal';
+import { usePresent } from '../present';
 import { snapToOthers, type Guide } from './guides';
 import { FlowOverlay, FlowPlayer, useFlowSteps } from './FlowPlayer';
 import { reached, usePlayer } from '../flow';
@@ -36,6 +38,14 @@ type Drag =
 
 const center = (r: Rect): Pt => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
 const SHAPE_TOOLS: Tool[] = ['rect', 'ellipse', 'frame', 'note', 'text'];
+
+/** Dark or light text, whichever reads on `hex` (relative luminance). */
+function onColor(hex: string): string {
+  const v = parseInt(hex.slice(1), 16);
+  const lin = (c: number) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  const l = 0.2126 * lin((v >> 16) & 255) + 0.7152 * lin((v >> 8) & 255) + 0.0722 * lin(v & 255);
+  return l > 0.4 ? '#0b0d14' : '#ffffff';
+}
 
 /** Topmost visible, unlocked leaf under a point, optionally with a margin for the connection ports. */
 function leafAt(scene: Scene, p: Pt, margin = 0, skip?: string): SNode | null {
@@ -80,6 +90,17 @@ function toWorld(clientX: number, clientY: number): Pt | null {
   if (clientX < r.left || clientX > r.right || clientY < r.top || clientY > r.bottom) return null;
   const v = useStore.getState().view;
   return { x: (clientX - r.left - v.x) / v.zoom, y: (clientY - r.top - v.y) / v.zoom };
+}
+
+/**
+ * Play the build-in animation on the canvas once the current scene is on screen (after the AI drew it, when a
+ * presentation opens). Resolves with how long it runs, in ms.
+ */
+export function revealCanvas(): Promise<number> {
+  return new Promise((resolve) => {
+    // Two frames: React has drawn the new scene and the view has settled.
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve(buildIn(svgEl, useStore.getState().scene))));
+  });
 }
 
 /** Drop a library preset at a screen point (the library's pointer drag). False when it is not over the canvas. */
@@ -250,6 +271,10 @@ export function Canvas() {
   const playerStep = usePlayer((s) => s.step);
   const { steps: flowSteps } = useFlowSteps(scene);
   const lit = playerOpen ? reached(scene, flowSteps, playerStep) : undefined;
+  // Presenting: a spotlight on the current step, and the canvas is for looking (pan and zoom), not editing.
+  const presenting = usePresent((s) => s.on);
+  const curEdge = presenting && playerOpen ? scene.edges.find((e) => e.id === flowSteps[playerStep]?.edge) : undefined;
+  const focus = curEdge ? { nodes: new Set([curEdge.from, curEdge.to].filter(Boolean) as string[]), edges: new Set([curEdge.id]) } : undefined;
 
   const world = (e: { clientX: number; clientY: number }): Pt => {
     const r = svgRef.current!.getBoundingClientRect();
@@ -309,6 +334,13 @@ export function Canvas() {
       const st = useStore.getState();
       const mod = e.ctrlKey || e.metaKey;
       const key = e.key.toLowerCase();
+      // Shift+P: present (or stop presenting). While presenting, the editor's shortcuts are off.
+      if (e.shiftKey && !mod && !e.altKey && key === 'p') {
+        e.preventDefault();
+        const pr = usePresent.getState();
+        return pr.on ? pr.exit() : pr.enter(usePlayer.getState().flowId);
+      }
+      if (usePresent.getState().on) return;
       if (e.code === 'Space') {
         space.current = true;
         setPanning(true);
@@ -425,6 +457,16 @@ export function Canvas() {
     (document.activeElement as HTMLElement | null)?.blur?.();
     setMenu(null);
     const w = world(e);
+
+    // A presentation is for looking: any drag pans, nothing is selected, moved or opened by a click.
+    if (usePresent.getState().on) {
+      if (e.button === 0 || e.button === 1) {
+        svgRef.current!.setPointerCapture(e.pointerId);
+        drag.current = { type: 'pan', sx: e.clientX, sy: e.clientY, vx: st.view.x, vy: st.view.y };
+        setPanning(true);
+      }
+      return;
+    }
 
     if (e.button === 1 || (e.button === 0 && (space.current || st.tool === 'hand'))) {
       svgRef.current!.setPointerCapture(e.pointerId);
@@ -741,7 +783,7 @@ export function Canvas() {
 
   const onDoubleClick = (e: React.MouseEvent) => {
     const st = useStore.getState();
-    if (st.tool !== 'select') return;
+    if (st.tool !== 'select' || usePresent.getState().on) return;
     const el = document.elementFromPoint(e.clientX, e.clientY);
     const nodeEl = el?.closest('[data-node-id]');
     const nodeId = nodeEl && !nodeEl.hasAttribute('data-locked') ? nodeEl.getAttribute('data-node-id') : null;
@@ -781,7 +823,7 @@ export function Canvas() {
   const oneEdge = selEdges.length === 1 && !selNodes.length ? scene.edges.find((x) => x.id === selEdges[0]) : undefined;
   const edgeHandles = oneEdge ? edgeEnds(oneEdge, byId, scene.direction) : null;
   const dragType = drag.current?.type;
-  const portNode = tool === 'select' && !editing && hover && (!drag.current || dragType === 'connect') ? byId.get(hover) : undefined;
+  const portNode = tool === 'select' && !editing && !presenting && hover && (!drag.current || dragType === 'connect') ? byId.get(hover) : undefined;
   const hs = 8 / z;
   const dot = 16;
   const cursor =
@@ -789,7 +831,9 @@ export function Canvas() {
 
   return (
     <div
-      ref={wrapRef} className={`canvas-wrap${fileOver ? ' file-over' : ''}`} style={{ background: theme.bg }}
+      ref={wrapRef} className={`canvas-wrap${fileOver ? ' file-over' : ''}`}
+      // The presentation's progress, title and buttons take the diagram's accent, so they belong to its theme.
+      style={{ background: theme.bg, ['--present-accent' as string]: theme.accent, ['--present-on-accent' as string]: onColor(theme.accent) }}
       onDragOver={onDragOver} onDragLeave={() => setFileOver(false)} onDrop={onDrop}
     >
       <svg
@@ -806,7 +850,7 @@ export function Canvas() {
         role="application"
         aria-label={tr('canvas.label')}
       >
-        {z >= 0.45 && (
+        {z >= 0.45 && !presenting && (
           <>
             <defs>
               <pattern id="dots" width={dot} height={dot} patternUnits="userSpaceOnUse" patternTransform={`translate(${view.x} ${view.y}) scale(${z})`}>
@@ -817,7 +861,7 @@ export function Canvas() {
           </>
         )}
         <g transform={`translate(${view.x} ${view.y}) scale(${z})`}>
-          <SceneView scene={scene} lit={lit} />
+          <SceneView scene={scene} lit={lit} focus={focus} hideTitle={presenting} />
           <FlowOverlay zoom={z} />
 
           <g pointerEvents="none">
@@ -833,7 +877,7 @@ export function Canvas() {
                 <rect key={id} x={n.x - pad} y={n.y - pad} width={n.w + pad * 2} height={n.h + pad * 2} rx={(n.kind === 'group' ? 12 : n.kind === 'text' ? 2 : 8) / z} fill="none" stroke={UI} strokeWidth={1.5 / z} />
               ) : null;
             })}
-            {hover && tool === 'select' && !selNodes.includes(hover) && !drag.current && byId.get(hover) && (
+            {hover && tool === 'select' && !presenting && !selNodes.includes(hover) && !drag.current && byId.get(hover) && (
               <rect
                 x={byId.get(hover)!.x} y={byId.get(hover)!.y} width={byId.get(hover)!.w} height={byId.get(hover)!.h}
                 fill="none" stroke={UI} strokeWidth={1 / z} opacity={0.6} rx={4 / z}

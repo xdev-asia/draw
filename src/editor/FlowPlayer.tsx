@@ -1,6 +1,8 @@
 import { Button, IconButton, Select, toast } from '@xdev-asia/ui';
-import { Focus, Volume2 } from 'lucide-react';
+import { Focus, Maximize, RotateCcw, Volume2, X } from 'lucide-react';
 import { cancelFlight, flyTo, viewFor } from './camera';
+import { revealCanvas } from './Canvas';
+import { usePresent } from '../present';
 import { sceneBounds } from '../geometry';
 import type { View } from '../store';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -16,6 +18,7 @@ import { AUTO_FLOW, findFlow, liveSteps, usePlayer } from '../flow';
 import { useT } from '../i18n';
 import { nodeMap, type Scene } from '../model';
 import { useStore } from '../store';
+import { THEMES } from '../themes';
 
 const STEP_MS = 1600;
 
@@ -77,7 +80,10 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * were when the player closes. The step's dot, line and timer wait until the camera is there (`hold`).
  */
 function useGuidedCamera(steps: FlowStep[]) {
-  const { open, step, flowId, camera, finished, speed } = usePlayer();
+  const { open, step, flowId, finished, speed } = usePlayer();
+  // A presentation always has the guided camera.
+  const presenting = usePresent((s) => s.on);
+  const camera = usePlayer((s) => s.camera) || presenting;
   const before = useRef<View | null>(null);
   const intro = useRef(false);
 
@@ -86,11 +92,12 @@ function useGuidedCamera(steps: FlowStep[]) {
     if (open) {
       before.current = useStore.getState().view;
       // The overview opens the tour; switched on halfway, the camera goes straight to the step.
-      intro.current = usePlayer.getState().camera;
+      intro.current = usePlayer.getState().camera || usePresent.getState().on;
     } else if (before.current) {
       const back = before.current;
       before.current = null;
-      if (usePlayer.getState().camera) void flyTo(back);
+      // After a presentation the panels come back first; then the view returns to where you were.
+      if (usePlayer.getState().camera || usePresent.getState().on) requestAnimationFrame(() => void flyTo(back));
     }
   }, [open]);
 
@@ -113,7 +120,9 @@ function useGuidedCamera(steps: FlowStep[]) {
       if (intro.current) {
         intro.current = false;
         if (!(await flyTo(viewFor(sceneBounds(useStore.getState().scene), 1.25), speed))) return release();
-        await wait(650 / speed);
+        // A presentation builds the diagram in front of the audience while the title card is up.
+        const built = usePresent.getState().on ? await revealCanvas() : 0;
+        await wait(Math.max(650, built + 500) / speed);
         if (cancelled) return;
       }
       await flyTo(viewFor(box), speed);
@@ -137,10 +146,37 @@ function useGuidedCamera(steps: FlowStep[]) {
 export function FlowPlayer() {
   const tr = useT();
   const scene = useStore((s) => s.scene);
-  const { open, step, playing, speed, flowId, camera, hold } = usePlayer();
+  const { open, step, playing, speed, flowId, camera, hold, finished } = usePlayer();
   const { steps } = useFlowSteps(scene);
   const byId = nodeMap(scene);
   const p = usePlayer.getState();
+  const presenting = usePresent((s) => s.on);
+  const [idle, setIdle] = useState(false);
+
+  // Presenting: the controls (and the pointer) fade away when the mouse rests, and come back when it moves.
+  useEffect(() => {
+    const quiet = (on: boolean) => {
+      setIdle(on);
+      if (on) document.body.setAttribute('data-present-idle', '');
+      else document.body.removeAttribute('data-present-idle');
+    };
+    if (!presenting || !open) return quiet(false);
+    let t = 0;
+    const wake = () => {
+      quiet(false);
+      clearTimeout(t);
+      t = window.setTimeout(() => quiet(true), 2600);
+    };
+    wake();
+    window.addEventListener('pointermove', wake);
+    window.addEventListener('keydown', wake);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener('pointermove', wake);
+      window.removeEventListener('keydown', wake);
+      quiet(false);
+    };
+  }, [presenting, open]);
 
   const narr = useNarration();
   const lineAt = (i: number) => {
@@ -220,7 +256,7 @@ export function FlowPlayer() {
 
   // Without the guided camera: just keep the current step in view.
   useEffect(() => {
-    if (!open || camera) return;
+    if (!open || camera || presenting) return;
     const cur = steps[step];
     const e = cur && scene.edges.find((x) => x.id === cur.edge);
     const g = e && edgeGeometry(e, byId, scene.direction);
@@ -246,19 +282,24 @@ export function FlowPlayer() {
 
   return (
     <>
-    {narr.subtitles && line && (
-      <div className="flow-subtitle" aria-live="polite">
-        <span>{line}</span>
+    {presenting && <PresentChrome steps={steps.length} />}
+    {narr.subtitles && line && !(presenting && (hold || finished)) && (
+      <div className={`flow-subtitle${presenting ? ' is-present' : ''}`} aria-live="polite">
+        <span key={`${flowId}-${step}`}>{line}</span>
       </div>
     )}
-    <div className="flow-player" role="region" aria-label={tr('flow.player')}>
+    <div className={`flow-player${presenting ? ` is-present${idle ? ' idle' : ''}` : ''}`} role="region" aria-label={tr('flow.player')}>
       <div className="flow-row">
-        <Select
-          size="sm" aria-label={tr('flow.pick')} value={flowId}
-          options={[{ value: AUTO_FLOW, label: tr('flow.auto') }, ...flows.map((f) => ({ value: f.id, label: f.name }))]}
-          onChange={(e) => p.setFlow(e.target.value)}
-        />
-        <span className="flow-sep" aria-hidden />
+        {!presenting && (
+          <>
+            <Select
+              size="sm" aria-label={tr('flow.pick')} value={flowId}
+              options={[{ value: AUTO_FLOW, label: tr('flow.auto') }, ...flows.map((f) => ({ value: f.id, label: f.name }))]}
+              onChange={(e) => p.setFlow(e.target.value)}
+            />
+            <span className="flow-sep" aria-hidden />
+          </>
+        )}
         <IconButton icon="chevron-left" label={tr('flow.prev')} disabled={step <= 0} onClick={() => { p.setPlaying(false); p.go(step - 1); }} />
         {atEnd && !playing ? (
           <IconButton icon="restore" label={tr('flow.replay')} onClick={() => { p.go(0); p.setPlaying(true); }} />
@@ -267,18 +308,22 @@ export function FlowPlayer() {
         )}
         <IconButton icon="chevron-right" label={tr('flow.next')} disabled={atEnd} onClick={() => { p.setPlaying(false); p.go(step + 1); }} />
         <span className="flow-count">{steps.length ? `${step + 1} / ${steps.length}` : '0 / 0'}</span>
-        <Select
-          size="sm" aria-label={tr('flow.speed')} value={String(speed)}
-          options={[0.5, 1, 1.5, 2].map((s) => ({ value: String(s), label: `${s}×` }))}
-          onChange={(e) => p.setSpeed(Number(e.target.value))}
-        />
+        {!presenting && (
+          <Select
+            size="sm" aria-label={tr('flow.speed')} value={String(speed)}
+            options={[0.5, 1, 1.5, 2].map((s) => ({ value: String(s), label: `${s}×` }))}
+            onChange={(e) => p.setSpeed(Number(e.target.value))}
+          />
+        )}
         <span className="flow-sep" aria-hidden />
-        <button
-          type="button" className="tool-btn flow-toggle" aria-pressed={camera} title={tr('flow.camera')} aria-label={tr('flow.camera')}
-          onClick={() => p.setCamera(!camera)}
-        >
-          <Focus size={16} strokeWidth={1.75} aria-hidden />
-        </button>
+        {!presenting && (
+          <button
+            type="button" className="tool-btn flow-toggle" aria-pressed={camera} title={tr('flow.camera')} aria-label={tr('flow.camera')}
+            onClick={() => p.setCamera(!camera)}
+          >
+            <Focus size={16} strokeWidth={1.75} aria-hidden />
+          </button>
+        )}
         <button type="button" className="tool-btn flow-toggle" aria-pressed={narr.subtitles} title={tr('flow.subtitles')} aria-label={tr('flow.subtitles')} onClick={() => narr.set({ subtitles: !narr.subtitles })}>CC</button>
         <button
           type="button" className="tool-btn flow-toggle" aria-pressed={narr.voice} disabled={!speechSupported()}
@@ -291,19 +336,91 @@ export function FlowPlayer() {
         >
           <Volume2 size={16} strokeWidth={1.75} aria-hidden />
         </button>
-        <IconButton icon="close" label={tr('flow.close')} onClick={() => p.stop()} />
-      </div>
-      {narr.voice && <NarrationPicker line={line} flow={scene.flows?.find((f) => f.id === flowId) ?? null} steps={steps} />}
-      <p className="flow-caption" aria-live="polite">
-        {!steps.length ? tr('flow.empty') : (
+        {presenting ? (
+          <button type="button" className="tool-btn flow-toggle" title={tr('present.exit')} aria-label={tr('present.exit')} onClick={() => usePresent.getState().exit()}>
+            <X size={16} strokeWidth={1.75} aria-hidden />
+          </button>
+        ) : (
           <>
-            <b>{src?.label || '·'}</b> <span className="flow-arrow">→</span> <b>{dst?.label || '·'}</b>
-            {edge?.label && <span className="flow-edge"> · {edge.label}</span>}
-            {cur?.note && <span className="flow-note"> · {cur.note}</span>}
+            <button type="button" className="tool-btn flow-toggle" title={`${tr('present.start')} (Shift+P)`} aria-label={tr('present.start')} onClick={() => usePresent.getState().enter(flowId)}>
+              <Maximize size={15} strokeWidth={1.75} aria-hidden />
+            </button>
+            <IconButton icon="close" label={tr('flow.close')} onClick={() => p.stop()} />
           </>
         )}
-      </p>
+      </div>
+      {narr.voice && !presenting && <NarrationPicker line={line} flow={scene.flows?.find((f) => f.id === flowId) ?? null} steps={steps} />}
+      {!presenting && (
+        <p className="flow-caption" aria-live="polite">
+          {!steps.length ? tr('flow.empty') : (
+            <>
+              <b>{src?.label || '·'}</b> <span className="flow-arrow">→</span> <b>{dst?.label || '·'}</b>
+              {edge?.label && <span className="flow-edge"> · {edge.label}</span>}
+              {cur?.note && <span className="flow-note"> · {cur.note}</span>}
+            </>
+          )}
+        </p>
+      )}
     </div>
+    </>
+  );
+}
+
+/**
+ * What a presentation adds around the canvas: a progress bar of the steps, a title card while the diagram builds
+ * itself, and an end card (replay, leave) once the last step is done.
+ */
+function PresentChrome({ steps }: { steps: number }) {
+  const tr = useT();
+  const scene = useStore((s) => s.scene);
+  const { step, hold, finished, flowId } = usePlayer();
+  const flow = findFlow(scene, flowId);
+  const [intro, setIntro] = useState(true);
+  const held = useRef(false);
+  const [end, setEnd] = useState(false);
+
+  // The title card stays until the camera lands on the first step (or a few seconds, whatever happens).
+  useEffect(() => {
+    if (hold) held.current = true;
+    else if (held.current) setIntro(false);
+  }, [hold]);
+  useEffect(() => {
+    const t = setTimeout(() => setIntro(false), 9000);
+    return () => clearTimeout(t);
+  }, []);
+  // The end card comes once the camera has pulled back to the whole diagram.
+  useEffect(() => {
+    if (!finished) return setEnd(false);
+    const t = setTimeout(() => setEnd(true), 1600);
+    return () => clearTimeout(t);
+  }, [finished]);
+
+  const name = flowId === AUTO_FLOW ? '' : flow.name;
+  return (
+    <>
+      <div className="present-progress" aria-hidden>
+        {Array.from({ length: steps }, (_, i) => (
+          <span key={i} className={i < step || finished ? 'done' : i === step && !intro ? 'now' : undefined} />
+        ))}
+      </div>
+      <div className={`present-title${intro ? ' show' : ''}`} aria-hidden={!intro}>
+        <h1>{scene.title || name || tr('present.untitled')}</h1>
+        <p>{[name && scene.title ? name : '', tr('present.steps', { n: steps })].filter(Boolean).join(' · ')}</p>
+      </div>
+      {end && (
+        <div className="present-end" role="dialog" aria-label={tr('present.done')}>
+          <h2>{tr('present.done')}</h2>
+          <p>{scene.title}</p>
+          <div className="present-end-actions">
+            <button type="button" className="present-btn primary" onClick={() => { const p = usePlayer.getState(); p.go(0); p.setPlaying(true); }}>
+              <RotateCcw size={16} strokeWidth={1.9} aria-hidden /> {tr('present.replay')}
+            </button>
+            <button type="button" className="present-btn" onClick={() => usePresent.getState().exit()}>
+              <X size={16} strokeWidth={1.9} aria-hidden /> {tr('present.exit')}
+            </button>
+          </div>
+        </div>
+      )}
     </>
   );
 }
@@ -314,17 +431,23 @@ export function FlowOverlay({ zoom }: { zoom: number }) {
   const { open, step, speed, hold } = usePlayer();
   const { steps, flow } = useFlowSteps(scene);
   const motion = useRef<SVGAnimateMotionElement>(null);
+  const trail = useRef<SVGAnimateElement>(null);
+  const trailGlow = useRef<SVGAnimateElement>(null);
+  const pulse = useRef<SVGAnimateElement>(null);
+  const pulseW = useRef<SVGAnimateElement>(null);
   const cur = open ? steps[step] : undefined;
   const edge = cur && scene.edges.find((x) => x.id === cur.edge);
   const byId = nodeMap(scene);
   const g = edge && edgeGeometry(edge, byId, scene.direction);
 
   useLayoutEffect(() => {
-    // SMIL animations start with the document; restart this one for each step, once the camera is there.
-    try {
-      motion.current?.beginElement();
-    } catch {
-      /* older engines start it on their own */
+    // SMIL animations start with the document; restart these for each step, once the camera is there.
+    for (const a of [motion.current, trail.current, trailGlow.current, pulse.current, pulseW.current]) {
+      try {
+        a?.beginElement();
+      } catch {
+        /* older engines start it on their own */
+      }
     }
   }, [step, flow.id, open, hold]);
 
@@ -332,19 +455,51 @@ export function FlowOverlay({ zoom }: { zoom: number }) {
   const pts = cur.reverse ? [...g.points].reverse() : g.points;
   const d = roundedPath(pts);
   const ends = [edge.from, edge.to].map((id) => (id ? byId.get(id) : undefined)).filter(Boolean);
-  const dur = `${(STEP_MS * 0.75) / speed / 1000}s`;
+  const target = byId.get((cur.reverse ? edge.from : edge.to) ?? '');
+  const secs = (STEP_MS * 0.75) / speed / 1000;
+  const dur = `${secs}s`;
+  // The diagram's own accent, so the light belongs to the theme (cyan on Midnight, rust on Paper).
+  const accent = THEMES[scene.theme].accent;
+  const spline = { calcMode: 'spline', keyTimes: '0;1', keySplines: '0.4 0 0.2 1' } as const;
+  // The ring starts as the dot reaches the target, then spreads for 0.7 s.
+  const arrive = secs / (secs + 0.7);
+  const ringTimes = `0;${arrive.toFixed(3)};${Math.min(0.999, arrive + 0.03).toFixed(3)};1`;
 
   return (
     <g pointerEvents="none" className="flow-overlay">
-      <path d={d} fill="none" stroke="var(--accent)" strokeOpacity={0.22} strokeWidth={10 / zoom} strokeLinecap="round" strokeLinejoin="round" />
-      <path d={d} fill="none" stroke="var(--accent)" strokeWidth={2.5 / zoom} strokeLinecap="round" strokeLinejoin="round" />
+      <defs>
+        <filter id="xdraw-flow-glow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation={3 / zoom} />
+        </filter>
+      </defs>
+      <path d={d} fill="none" stroke={accent} strokeOpacity={0.2} strokeWidth={10 / zoom} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={d} fill="none" stroke={accent} strokeOpacity={0.75} strokeWidth={2.5 / zoom} strokeLinecap="round" strokeLinejoin="round" />
       {ends.map((n) => (
-        <rect key={n!.id} x={n!.x - 5 / zoom} y={n!.y - 5 / zoom} width={n!.w + 10 / zoom} height={n!.h + 10 / zoom} rx={10 / zoom} fill="none" stroke="var(--accent)" strokeWidth={2 / zoom} strokeOpacity={0.7} />
+        <rect key={n!.id} x={n!.x - 5 / zoom} y={n!.y - 5 / zoom} width={n!.w + 10 / zoom} height={n!.h + 10 / zoom} rx={10 / zoom} fill="none" stroke={accent} strokeWidth={2 / zoom} strokeOpacity={0.7} />
       ))}
       {!hold && (
-        <circle className="flow-dot" r={Math.max(4, 6 / zoom)} fill="var(--accent)" stroke="var(--bg-2)" strokeWidth={2 / zoom}>
-          <animateMotion key={`${flow.id}-${step}`} ref={motion} dur={dur} begin="indefinite" fill="freeze" path={d} calcMode="spline" keyTimes="0;1" keySplines="0.4 0 0.2 1" />
-        </circle>
+        <>
+          {/* A comet: a bright tail that runs along the path with the dot at its head. */}
+          <path d={d} pathLength={100} fill="none" stroke={accent} strokeWidth={9 / zoom} strokeLinecap="round" strokeDasharray="26 100" strokeDashoffset={26} opacity={0.55} filter="url(#xdraw-flow-glow)">
+            <animate key={`g-${flow.id}-${step}`} ref={trailGlow} attributeName="stroke-dashoffset" from="26" to="-74" dur={dur} begin="indefinite" fill="freeze" {...spline} />
+          </path>
+          <path d={d} pathLength={100} fill="none" stroke={accent} strokeWidth={3.5 / zoom} strokeLinecap="round" strokeDasharray="26 100" strokeDashoffset={26}>
+            <animate key={`t-${flow.id}-${step}`} ref={trail} attributeName="stroke-dashoffset" from="26" to="-74" dur={dur} begin="indefinite" fill="freeze" {...spline} />
+          </path>
+          <circle className="flow-dot" r={Math.max(4, 6 / zoom)} fill={accent} stroke="var(--bg-2)" strokeWidth={2 / zoom}>
+            <animateMotion key={`${flow.id}-${step}`} ref={motion} dur={dur} begin="indefinite" fill="freeze" path={d} {...spline} />
+          </circle>
+          {/* The target answers as the dot arrives: a ring that spreads and fades. */}
+          {target && (
+            <rect
+              x={target.x - 5 / zoom} y={target.y - 5 / zoom} width={target.w + 10 / zoom} height={target.h + 10 / zoom} rx={10 / zoom}
+              fill="none" stroke={accent} strokeWidth={2 / zoom} opacity={0}
+            >
+              <animate key={`p-${flow.id}-${step}`} ref={pulse} attributeName="opacity" values="0;0;0.9;0" keyTimes={ringTimes} dur={`${secs + 0.7}s`} begin="indefinite" fill="freeze" />
+              <animate key={`w-${flow.id}-${step}`} ref={pulseW} attributeName="stroke-width" values={`${2 / zoom};${2 / zoom};${2 / zoom};${16 / zoom}`} keyTimes={ringTimes} dur={`${secs + 0.7}s`} begin="indefinite" fill="freeze" />
+            </rect>
+          )}
+        </>
       )}
     </g>
   );

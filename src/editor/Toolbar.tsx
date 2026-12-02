@@ -1,5 +1,6 @@
-import { Circle, Frame, Hand, Minus, MousePointer2, MoveUpRight, Play, Square, StickyNote, Type } from 'lucide-react';
+import { Circle, Frame, Hand, Minus, MousePointer2, MoveUpRight, Play, Presentation, Square, StickyNote, Type } from 'lucide-react';
 import { usePlayer } from '../flow';
+import { usePresent } from '../present';
 import { useT, type Key } from '../i18n';
 import { useStore, type Tool } from '../store';
 
@@ -40,6 +41,14 @@ export function Toolbar() {
       >
         <Play size={16} strokeWidth={1.75} aria-hidden />
         <span>{tr('flow.run')}</span>
+      </button>
+      {/* Full screen, the diagram builds itself, then a guided tour of the flow. */}
+      <button
+        type="button" className="tool-btn run-flow present-btn-tool" title={`${tr('present.start')} (Shift+P)`} aria-label={tr('present.start')}
+        onClick={() => usePresent.getState().enter(usePlayer.getState().flowId)}
+      >
+        <Presentation size={16} strokeWidth={1.75} aria-hidden />
+        <span>{tr('present.start')}</span>
       </button>
     </div>
   );

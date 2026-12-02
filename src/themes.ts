@@ -1,4 +1,4 @@
-export type ThemeId = 'paper' | 'mono' | 'blueprint' | 'graphite';
+export type ThemeId = 'paper' | 'mono' | 'blueprint' | 'graphite' | 'midnight';
 
 export interface Theme {
   id: ThemeId;
@@ -16,6 +16,8 @@ export interface Theme {
   warnSoft: string;
   /** Hard offset shadow, like a print mis-registration. null for flat themes. */
   shadow: string | null;
+  /** A soft light around boxes, for screens and projectors (Midnight). Exports keep it. */
+  glow?: string;
   grid: string;
 }
 
@@ -52,11 +54,19 @@ export const THEMES: Record<ThemeId, Theme> = {
     accent: '#7FD4AC', accentSoft: '#20302A', warn: '#F0B35A', warnSoft: '#33291A',
     shadow: null, grid: '#26282D',
   },
+  // For presenting on a screen or a projector: deep navy, boxes that glow a little, a bright cyan accent.
+  midnight: {
+    id: 'midnight', name: 'Midnight',
+    bg: '#0A0F1E', surface: '#111934', ink: '#EAF0FF', muted: '#8F9CC6',
+    stroke: '#4A5C9E', edge: '#5F72B8', group: '#2B3A6E',
+    accent: '#38D3F5', accentSoft: '#10304A', warn: '#FBBF24', warnSoft: '#33280F',
+    shadow: null, glow: 'rgba(96, 126, 255, 0.55)', grid: '#172142',
+  },
 };
 
 export const THEME_IDS = Object.keys(THEMES) as ThemeId[];
 
-const DARK: Record<ThemeId, boolean> = { paper: false, mono: false, blueprint: true, graphite: true };
+const DARK: Record<ThemeId, boolean> = { paper: false, mono: false, blueprint: true, graphite: true, midnight: true };
 
 /** Base hues of the named node colours. Each theme derives a fill, a border and an icon colour from them. */
 export const HUES: Record<string, string> = {

@@ -13,6 +13,7 @@ import { specToScene } from './spec';
 import { hadSavedScene, useStore } from './store';
 import { useWorkspace, ws } from './workspace';
 import { watchUpdates } from './update';
+import { usePresent } from './present';
 import { AiPanel } from './ui/AiPanel';
 import { Inspector } from './ui/Inspector';
 import { LeftSidebar } from './ui/Palette';
@@ -26,6 +27,8 @@ export function App() {
   const selected = useStore((s) => s.selNodes.length + s.selEdges.length);
   const aiFocus = useAttachments((s) => s.focus);
   const theme = useAppTheme();
+  // Presenting: only the canvas (and the presentation's own controls) stay on screen.
+  const presenting = usePresent((s) => s.on);
 
   useEffect(() => {
     (async () => {
@@ -70,7 +73,7 @@ export function App() {
   }
 
   return (
-    <div className="app">
+    <div className={`app${presenting ? ' presenting' : ''}`}>
       <TopBar theme={theme} />
       <div className="main">
         <LeftSidebar />

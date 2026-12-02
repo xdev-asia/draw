@@ -53,7 +53,8 @@ export function freeArea(): { w: number; top: number; h: number } {
   if (!canvas) return { w: viewport.w, top: 0, h: viewport.h };
   let top = 0;
   let bottom = viewport.h;
-  for (const el of document.querySelectorAll('.flow-player, .flow-subtitle, .toolbar')) {
+  // A presentation's title card covers the top while it is up.
+  for (const el of document.querySelectorAll('.flow-player, .flow-subtitle, .toolbar, .present-title.show')) {
     const r = el.getBoundingClientRect();
     if (!r.height) continue;
     const t = r.top - canvas.top;

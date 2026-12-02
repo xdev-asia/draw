@@ -161,6 +161,20 @@ kế tiếp ở xa thì lùi ra trên đường đi rồi mới tiến vào (smo
 chờ camera tới nơi. Hết bước cuối thì lùi ra toàn cảnh; đóng trình phát thì trở về góc nhìn trước đó. Lăn chuột hoặc kéo
 canvas khi camera đang bay thì trả quyền điều khiển cho bạn; máy bật chế độ giảm chuyển động thì camera nhảy thẳng.
 
+**Trình chiếu** (nút cạnh Run flow, Shift+P, hoặc nút phóng to trên trình phát): flow thành một bài thuyết trình toàn màn hình.
+- Editor lui vào sau: ẩn panel, thanh công cụ và lưới, trang chuyển sang toàn màn hình, canvas chỉ còn kéo để xem.
+- Mở đầu là thẻ tiêu đề với tên sơ đồ và số bước, trong lúc sơ đồ dựng dần lên: node hiện từ trái sang phải, rồi mũi tên
+  tự vẽ ra.
+- Mỗi bước được rọi đèn: hai đầu và mũi tên sáng rõ, bước trước sáng một nửa, phần còn lại mờ hẳn. Một vệt sao chổi phát
+  sáng chạy dọc mũi tên, node đích nháy một vòng khi tới. Camera luôn dẫn đường.
+- Thanh tiến độ ở trên cùng có một đoạn cho mỗi bước. Bộ điều khiển ẩn đi, chỉ hiện khi rê chuột.
+- Hết bước cuối là thẻ kết thúc với Xem lại và Thoát. Esc (hoặc thoát toàn màn hình) kết thúc trình chiếu, trả lại editor
+  và góc nhìn trước đó.
+- Màu theo theme của sơ đồ. Theme **Midnight** (nền xanh đêm, card và mũi tên phát sáng nhẹ) hợp với máy chiếu và phòng
+  tối.
+
+Khi AI vẽ xong cũng có hiệu ứng dựng dần này, nên sơ đồ mới hiện ra từ từ thay vì bật ra một lần.
+
 Phụ đề và giọng đọc:
 - Nút **CC** hiện lời thuyết minh của từng bước thành phụ đề dưới canvas. Nút loa đọc thành tiếng; khi bật giọng, bước sau
   chờ đọc xong câu trước.
@@ -312,7 +326,7 @@ icon riêng cho một node.
 
 Space + kéo: di chuyển canvas · Ctrl + lăn chuột: zoom · Shift+1: vừa màn hình · nhấp đúp hoặc Enter: đổi tên ·
 Tab: thêm node nối tiếp · Ctrl+S: lưu · Ctrl+Shift+S: lưu thành · Ctrl+Z / Ctrl+Shift+Z · Ctrl+D: nhân bản · Delete: xóa ·
-phím mũi tên: nhích 1 px (Shift: 10 px).
+phím mũi tên: nhích 1 px (Shift: 10 px) · P: Run flow · Shift+P: trình chiếu.
 
 ## License
 

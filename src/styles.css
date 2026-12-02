@@ -382,6 +382,88 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
   background: rgba(10, 11, 14, 0.82); color: #fff; font: 500 18px/1.6 var(--font-body);
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
+/* ---------- presentation (src/present.ts) ---------- */
+/* The diagram alone: the editor's panels and tools step aside. */
+.app.presenting .topbar,
+.app.presenting .library,
+.app.presenting .side,
+.app.presenting .toolbar,
+.app.presenting .zoom-dock { display: none; }
+.app.presenting .canvas-wrap::after {
+  /* A soft vignette pulls the eye to the middle. */
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.22) 100%);
+}
+body[data-present-idle] .canvas { cursor: none !important; }
+.tool-btn.present-btn-tool { color: var(--text-1); }
+
+/* Progress: one segment per step, along the top edge. */
+.present-progress {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 6; display: flex; gap: 3px; padding: 10px 14px; pointer-events: none;
+}
+.present-progress span { flex: 1; height: 4px; border-radius: 2px; background: rgba(128, 140, 170, 0.28); transition: background 0.4s ease, box-shadow 0.4s ease; }
+.present-progress span.done { background: var(--present-accent, var(--accent)); }
+.present-progress span.now { background: var(--present-accent, var(--accent)); box-shadow: 0 0 10px var(--present-accent, var(--accent)); animation: present-pulse 1.6s ease-in-out infinite; }
+@keyframes present-pulse { 50% { opacity: 0.55; } }
+
+/* The title card, up while the diagram builds itself. */
+.present-title {
+  position: absolute; left: 50%; top: 9%; z-index: 6; transform: translate(-50%, -12px); opacity: 0; pointer-events: none;
+  max-width: min(980px, calc(100% - 64px)); text-align: center;
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.present-title.show { opacity: 1; transform: translate(-50%, 0); }
+.present-title h1 {
+  margin: 0; font: 700 clamp(28px, 4.2vw, 56px)/1.12 var(--font-body); letter-spacing: -0.02em;
+  color: #fff; text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45);
+  padding: 14px 28px; border-radius: 18px; background: rgba(10, 13, 24, 0.62); backdrop-filter: blur(12px);
+}
+.present-title p { margin: 12px 0 0; font: 600 15px/1.4 var(--font-mono, monospace); letter-spacing: 0.08em; text-transform: uppercase; color: var(--present-accent, var(--accent)); text-shadow: 0 1px 12px rgba(0, 0, 0, 0.5); }
+
+/* The end card. */
+.present-end {
+  position: absolute; left: 50%; top: 50%; z-index: 7; transform: translate(-50%, -50%);
+  display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 32px 40px; text-align: center;
+  border-radius: 22px; background: rgba(10, 13, 24, 0.72); backdrop-filter: blur(14px); color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+  animation: present-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.present-end h2 { margin: 0; font: 700 32px/1.15 var(--font-body); letter-spacing: -0.01em; }
+.present-end p { margin: 0 0 8px; color: rgba(255, 255, 255, 0.7); font: 500 16px/1.4 var(--font-body); }
+.present-end-actions { display: flex; gap: 10px; }
+.present-btn {
+  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: 12px; cursor: pointer;
+  font: 600 15px/1 var(--font-body); color: #fff; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.present-btn:hover { background: rgba(255, 255, 255, 0.18); }
+.present-btn.primary { background: var(--present-accent, var(--accent)); border-color: transparent; color: var(--present-on-accent, #fff); }
+.present-btn:focus-visible { outline: 2px solid var(--x-color-focus); outline-offset: 2px; }
+@keyframes present-in { from { opacity: 0; transform: translate(-50%, -46%) scale(0.96); } }
+
+/* The controls: a glass pill at the bottom that fades when the mouse rests. */
+.flow-player.is-present {
+  top: auto; bottom: 22px; flex-direction: row; padding: 6px 10px; border-radius: 999px;
+  background: rgba(10, 13, 24, 0.62); backdrop-filter: blur(14px); border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35); transition: opacity 0.45s ease, transform 0.45s ease;
+}
+.flow-player.is-present .flow-count { color: rgba(255, 255, 255, 0.75); }
+.flow-player.is-present .flow-sep { background: rgba(255, 255, 255, 0.16); }
+.flow-player.is-present.idle { opacity: 0; transform: translateY(12px); pointer-events: none; }
+
+/* Subtitles as a lower third. */
+.flow-subtitle.is-present { bottom: 92px; max-width: min(1040px, calc(100% - 96px)); }
+.flow-subtitle.is-present span {
+  display: inline-block; padding: 12px 24px; border-radius: 16px; line-height: 1.5;
+  font: 600 clamp(18px, 1.9vw, 26px)/1.5 var(--font-body); color: #fff;
+  background: rgba(10, 13, 24, 0.66); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3); animation: present-line 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes present-line { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) {
+  .present-title, .flow-player.is-present { transition: none; }
+  .present-end, .flow-subtitle.is-present span, .present-progress span.now { animation: none; }
+}
+
 .flow-voice { padding-top: var(--x-space-1); border-top: 1px solid var(--line); }
 .flow-voice .hint { flex-basis: 100%; }
 .flow-toggle { width: auto; min-width: 32px; padding: 0 var(--x-space-2); font: var(--type-tag); font-weight: 600; }

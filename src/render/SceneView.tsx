@@ -11,34 +11,55 @@ import { THEMES, nodeColors, type Theme } from '../themes';
  * The diagram itself, with no editor chrome. The canvas mounts it inside a pan/zoom group and the
  * exporter renders it to a string, so what is exported is exactly what is on screen.
  */
-export function SceneView({ scene, lit }: { scene: Scene; lit?: { nodes: Set<string>; edges: Set<string> } }) {
+type Marked = { nodes: Set<string>; edges: Set<string> };
+
+/**
+ * While a flow plays, what it has reached stays lit and the rest steps back. With `focus` (a presentation) it is a
+ * spotlight: the current step full, what came before half, the rest nearly gone. Opacity eases between steps.
+ */
+function stepBack(lit: Marked | undefined, focus: Marked | undefined, kind: 'nodes' | 'edges', id: string, rest: number) {
+  if (!lit) return undefined;
+  const o = focus ? (focus[kind].has(id) ? 1 : lit[kind].has(id) ? 0.5 : 0.1) : lit[kind].has(id) ? 1 : rest;
+  return { opacity: o, transition: 'opacity 0.45s ease' };
+}
+
+export function SceneView({ scene, lit, focus, hideTitle }: { scene: Scene; lit?: Marked; focus?: Marked; hideTitle?: boolean }) {
   const t = THEMES[scene.theme];
   const byId = nodeMap(scene);
   const shown = scene.nodes.filter((n) => !n.hidden && !(n.parent && byId.get(n.parent)?.hidden));
   const groups = shown.filter((n) => n.kind === 'group').sort((a, b) => depthOf(byId, a) - depthOf(byId, b));
   const leaves = shown.filter((n) => n.kind !== 'group');
-  const title = titlePosition(scene);
+  // A presentation shows the title on its own title card instead.
+  const title = hideTitle ? null : titlePosition(scene);
 
   return (
     <g fontFamily={SANS}>
+      {t.glow && (
+        <defs>
+          {/* The soft light behind boxes (Midnight); defined here so an exported SVG or PNG carries it too. */}
+          <filter id="xdraw-glow" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="7" />
+          </filter>
+        </defs>
+      )}
       {title && (
         <text x={title.x} y={title.y} fontSize={FONT.title.size} fontWeight={FONT.title.weight} fill={t.ink}>
           {scene.title}
         </text>
       )}
       {groups.map((n) => (
-        <g key={n.id} opacity={lit ? 0.55 : undefined}>
+        <g key={n.id} style={lit ? { opacity: focus ? 0.4 : 0.55, transition: 'opacity 0.45s ease' } : undefined}>
           <GroupShape n={n} t={t} />
         </g>
       ))}
       {scene.edges.map((e) => (
-        <g key={e.id} opacity={lit && !lit.edges.has(e.id) ? 0.15 : undefined}>
+        <g key={e.id} style={stepBack(lit, focus, 'edges', e.id, 0.15)}>
           <EdgeShape e={e} scene={scene} byId={byId} t={t} />
         </g>
       ))}
       {leaves.map((n) => (
         // While a flow plays, what it has not reached yet steps back.
-        <g key={n.id} opacity={lit && !lit.nodes.has(n.id) ? 0.25 : undefined}>
+        <g key={n.id} style={stepBack(lit, focus, 'nodes', n.id, 0.25)}>
           {n.kind === 'note' ? <NoteShape n={n} t={t} />
             : n.kind === 'text' ? <TextShape n={n} t={t} />
             : n.kind === 'image' ? <ImageShape n={n} t={t} />
@@ -98,6 +119,9 @@ function CardShape({ n, t }: { n: SNode; t: Theme }) {
   return (
     <g data-node-id={n.id} data-locked={n.locked || undefined} opacity={n.opacity}>
       {t.shadow && !dashed && <path d={outlinePath(n, 2.5, 3)} fill={t.shadow} />}
+      {t.glow && !dashed && (
+        <path d={outlinePath(n)} fill="none" stroke={c?.stroke ?? (n.tone === 'accent' ? t.accent : t.glow)} strokeWidth={5} filter="url(#xdraw-glow)" opacity={c || n.tone === 'accent' ? 0.55 : 1} />
+      )}
       <path d={outlinePath(n)} fill={fill} stroke={stroke} strokeWidth={1.25} strokeLinejoin="round" strokeDasharray={dashed ? '4 3' : undefined} />
       {shapeOf(n) === 'cylinder' && (
         <path d={`M${n.x},${n.y + DB_CAP}A${n.w / 2},${DB_CAP} 0 0 0 ${n.x + n.w},${n.y + DB_CAP}`} fill="none" stroke={stroke} strokeWidth={1.25} />

@@ -14,6 +14,7 @@ import { useStore } from '../store';
 import { useWorkspace } from '../workspace';
 import { REPO_URL, STATIC } from '../env';
 import { InstallDialog } from './InstallDialog';
+import { revealCanvas } from '../editor/Canvas';
 
 type Mode = Provider | 'mix';
 type Role = 'draw' | 'review' | 'import';
@@ -229,6 +230,7 @@ function LiveAiPanel() {
           const scene = await specToScene(spec, before, kind === 'edit' ? before : undefined);
           useStore.getState().replaceScene(scene);
           useStore.getState().fit();
+          void revealCanvas();
           const leaves = spec.nodes.filter((n) => n.kind !== 'group' && n.kind !== 'note').length;
           patchStep(runId, i, { status: 'done', durationMs: Date.now() - t0, text: tr('ai.drawn', { n: leaves, e: spec.edges.length }) });
           if (i === 0) setPrompt('');
@@ -239,6 +241,7 @@ function LiveAiPanel() {
           const scene = await specToScene(spec, { theme: before.theme, showTitle: true });
           // The redrawn diagram gets a page of its own, so the original work is untouched.
           useStore.getState().addPage(scene, spec.title || pics[0].name);
+          void revealCanvas();
           useAttachments.getState().clear();
           patchStep(runId, i, { status: 'done', durationMs: Date.now() - t0, text: tr('ai.imported', { n: spec.nodes.length }), critique: res.critique });
           setPrompt('');
@@ -253,6 +256,7 @@ function LiveAiPanel() {
             const scene = await specToScene(spec, before, before);
             useStore.getState().replaceScene(scene);
             useStore.getState().fit();
+            void revealCanvas();
             patchStep(runId, i, { status: 'done', durationMs: Date.now() - t0, text: tr('ai.fixed', { n: critique.length }), critique });
           }
           if (kind === 'review') setPrompt('');
