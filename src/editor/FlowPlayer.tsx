@@ -1,5 +1,8 @@
 import { Button, IconButton, Select, toast } from '@xdev-asia/ui';
-import { Volume2 } from 'lucide-react';
+import { Focus, Volume2 } from 'lucide-react';
+import { cancelFlight, flyTo, viewFor } from './camera';
+import { sceneBounds } from '../geometry';
+import type { View } from '../store';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { preferredProvider, translateLines } from '../api';
 import { STATIC } from '../env';
@@ -49,11 +52,92 @@ function untranslated(steps: FlowStep[], lang: string): FlowStep[] {
   return steps.filter((s) => !s.says?.[lang] && (s.say?.trim() ? detectLang(s.say) !== lang : lang !== 'vi' && lang !== 'en'));
 }
 
+/** The world box a step is about: both ends, the route and its label. */
+function stepBox(scene: Scene, step: FlowStep | undefined): { x: number; y: number; w: number; h: number } | null {
+  const e = step && scene.edges.find((x) => x.id === step.edge);
+  if (!e) return null;
+  const byId = nodeMap(scene);
+  const g = edgeGeometry(e, byId, scene.direction);
+  const pts = [...(g?.points ?? []), ...(g ? [g.labelAt] : [])];
+  for (const id of [e.from, e.to]) {
+    const n = id ? byId.get(id) : undefined;
+    if (n) pts.push({ x: n.x, y: n.y }, { x: n.x + n.w, y: n.y + n.h });
+  }
+  if (!pts.length) return null;
+  const x0 = Math.min(...pts.map((p) => p.x));
+  const y0 = Math.min(...pts.map((p) => p.y));
+  return { x: x0, y: y0, w: Math.max(...pts.map((p) => p.x)) - x0, h: Math.max(...pts.map((p) => p.y)) - y0 };
+}
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Run flow's guided camera, as in a product tour: the whole diagram first, then a fly into each step (zooming out
+ * on the way when the next one is far), back out to the whole diagram after the last step, and back to where you
+ * were when the player closes. The step's dot, line and timer wait until the camera is there (`hold`).
+ */
+function useGuidedCamera(steps: FlowStep[]) {
+  const { open, step, flowId, camera, finished, speed } = usePlayer();
+  const before = useRef<View | null>(null);
+  const intro = useRef(false);
+
+  // Opening remembers your view and starts with the overview; closing flies back to it.
+  useEffect(() => {
+    if (open) {
+      before.current = useStore.getState().view;
+      // The overview opens the tour; switched on halfway, the camera goes straight to the step.
+      intro.current = usePlayer.getState().camera;
+    } else if (before.current) {
+      const back = before.current;
+      before.current = null;
+      if (usePlayer.getState().camera) void flyTo(back);
+    }
+  }, [open]);
+
+  useEffect(() => {
+    const p = usePlayer.getState();
+    if (!open || !camera) {
+      p.setHold(false);
+      return;
+    }
+    const box = stepBox(useStore.getState().scene, steps[step]);
+    if (!box) {
+      p.setHold(false);
+      return;
+    }
+    let cancelled = false;
+    p.setHold(true);
+    // The step goes on when the camera is there, or as soon as you take the view over yourself.
+    const release = () => !cancelled && usePlayer.getState().setHold(false);
+    (async () => {
+      if (intro.current) {
+        intro.current = false;
+        if (!(await flyTo(viewFor(sceneBounds(useStore.getState().scene), 1.25), speed))) return release();
+        await wait(650 / speed);
+        if (cancelled) return;
+      }
+      await flyTo(viewFor(box), speed);
+      release();
+    })();
+    return () => {
+      cancelled = true;
+      cancelFlight();
+    };
+  }, [open, camera, step, flowId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Played to the end: a moment on the last step, then back out to the whole diagram.
+  useEffect(() => {
+    if (!open || !camera || !finished) return;
+    const t = setTimeout(() => void flyTo(viewFor(sceneBounds(useStore.getState().scene), 1.25), speed), 900 / speed);
+    return () => clearTimeout(t);
+  }, [open, camera, finished]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
 /** The control bar of Run flow: pick a flow, step back and forth, play and pause, read the caption. */
 export function FlowPlayer() {
   const tr = useT();
   const scene = useStore((s) => s.scene);
-  const { open, step, playing, speed, flowId } = usePlayer();
+  const { open, step, playing, speed, flowId, camera, hold } = usePlayer();
   const { steps } = useFlowSteps(scene);
   const byId = nodeMap(scene);
   const p = usePlayer.getState();
@@ -75,20 +159,27 @@ export function FlowPlayer() {
   const advance = () => {
     const s = usePlayer.getState();
     if (!s.playing) return;
-    if (s.step >= steps.length - 1) s.setPlaying(false);
+    if (s.step >= steps.length - 1) s.finish();
     else s.go(s.step + 1);
   };
 
-  // Without a voice: a fixed beat per step.
+  useGuidedCamera(steps);
+
+  // Without a voice: a fixed beat per step (counted from when the camera has arrived).
   useEffect(() => {
-    if (!open || !playing || (narr.voice && speechSupported())) return;
+    if (!open || !playing || hold || (narr.voice && speechSupported())) return;
     const t = setTimeout(advance, STEP_MS / speed);
     return () => clearTimeout(t);
-  }, [open, playing, step, speed, steps.length, narr.voice]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, playing, step, speed, steps.length, narr.voice, hold]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // With a voice: say the line, and move on once it is said.
+  // With a voice: say the line once the camera is there, and move on once it is said.
   useEffect(() => {
     if (!open || !narr.voice || !speechSupported() || !steps.length) return;
+    if (hold) {
+      // A line of the step left behind (stepped by hand) stops while the camera moves on.
+      stopSpeaking();
+      return;
+    }
     let cancelled = false;
     spoken.current = -1;
     speak(lineRef.current, speakOpts()).then(() => {
@@ -101,7 +192,7 @@ export function FlowPlayer() {
     return () => {
       cancelled = true;
     };
-  }, [open, step, flowId, narr.voice, narr.lang, narr.voices]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, step, flowId, narr.voice, narr.lang, narr.voices, hold]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Pressing play after the line was already said moves on straight away.
   useEffect(() => {
@@ -127,9 +218,9 @@ export function FlowPlayer() {
     return () => window.removeEventListener('keydown', onKey, true);
   }, [open, steps.length]);
 
-  // Keep the current step in view.
+  // Without the guided camera: just keep the current step in view.
   useEffect(() => {
-    if (!open) return;
+    if (!open || camera) return;
     const cur = steps[step];
     const e = cur && scene.edges.find((x) => x.id === cur.edge);
     const g = e && edgeGeometry(e, byId, scene.direction);
@@ -182,6 +273,12 @@ export function FlowPlayer() {
           onChange={(e) => p.setSpeed(Number(e.target.value))}
         />
         <span className="flow-sep" aria-hidden />
+        <button
+          type="button" className="tool-btn flow-toggle" aria-pressed={camera} title={tr('flow.camera')} aria-label={tr('flow.camera')}
+          onClick={() => p.setCamera(!camera)}
+        >
+          <Focus size={16} strokeWidth={1.75} aria-hidden />
+        </button>
         <button type="button" className="tool-btn flow-toggle" aria-pressed={narr.subtitles} title={tr('flow.subtitles')} aria-label={tr('flow.subtitles')} onClick={() => narr.set({ subtitles: !narr.subtitles })}>CC</button>
         <button
           type="button" className="tool-btn flow-toggle" aria-pressed={narr.voice} disabled={!speechSupported()}
@@ -214,7 +311,7 @@ export function FlowPlayer() {
 /** The highlight drawn on the canvas for the current step: a glowing path, a travelling dot, rings on both ends. */
 export function FlowOverlay({ zoom }: { zoom: number }) {
   const scene = useStore((s) => s.scene);
-  const { open, step, speed } = usePlayer();
+  const { open, step, speed, hold } = usePlayer();
   const { steps, flow } = useFlowSteps(scene);
   const motion = useRef<SVGAnimateMotionElement>(null);
   const cur = open ? steps[step] : undefined;
@@ -223,13 +320,13 @@ export function FlowOverlay({ zoom }: { zoom: number }) {
   const g = edge && edgeGeometry(edge, byId, scene.direction);
 
   useLayoutEffect(() => {
-    // SMIL animations start with the document; restart this one for each step.
+    // SMIL animations start with the document; restart this one for each step, once the camera is there.
     try {
       motion.current?.beginElement();
     } catch {
       /* older engines start it on their own */
     }
-  }, [step, flow.id, open]);
+  }, [step, flow.id, open, hold]);
 
   if (!cur || !edge || !g) return null;
   const pts = cur.reverse ? [...g.points].reverse() : g.points;
@@ -244,9 +341,11 @@ export function FlowOverlay({ zoom }: { zoom: number }) {
       {ends.map((n) => (
         <rect key={n!.id} x={n!.x - 5 / zoom} y={n!.y - 5 / zoom} width={n!.w + 10 / zoom} height={n!.h + 10 / zoom} rx={10 / zoom} fill="none" stroke="var(--accent)" strokeWidth={2 / zoom} strokeOpacity={0.7} />
       ))}
-      <circle r={Math.max(4, 6 / zoom)} fill="var(--accent)" stroke="var(--bg-2)" strokeWidth={2 / zoom}>
-        <animateMotion key={`${flow.id}-${step}`} ref={motion} dur={dur} begin="indefinite" fill="freeze" path={d} calcMode="spline" keyTimes="0;1" keySplines="0.4 0 0.2 1" />
-      </circle>
+      {!hold && (
+        <circle className="flow-dot" r={Math.max(4, 6 / zoom)} fill="var(--accent)" stroke="var(--bg-2)" strokeWidth={2 / zoom}>
+          <animateMotion key={`${flow.id}-${step}`} ref={motion} dur={dur} begin="indefinite" fill="freeze" path={d} calcMode="spline" keyTimes="0;1" keySplines="0.4 0 0.2 1" />
+        </circle>
+      )}
     </g>
   );
 }

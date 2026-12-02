@@ -2,6 +2,7 @@
   "name": "xdev-draw",
   "private": true,
   "version": "0.1.0",
+  "license": "Apache-2.0",
   "type": "module",
   "description": "System-design diagram editor: SVG canvas, AI drawing through the local Claude Code and Codex CLIs, 4K export.",
   "scripts": {

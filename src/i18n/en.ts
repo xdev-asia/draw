@@ -241,6 +241,7 @@ export const en: Record<keyof typeof vi, string> = {
   'style.iconUpload': 'Upload logo',
   'style.iconUploadHint': 'PNG, JPG, WebP or SVG logos are scaled to 128 px and stored in the diagram.',
   'style.iconColor': 'Icon colour',
+  'flow.camera': 'Guided camera: zoom into each step, back out to the whole diagram at the end',
   'static.aiTitle': 'No AI in the web version',
   'static.aiBody': "xdev-draw's AI runs through the Claude Code or Codex CLI signed in on your machine, so it needs the app installed there (one command, starts at login).",
   'static.works': "Works right here: drawing, the node and icon library, Run flow with the browser's voices, opening .xdraw.json and .drawio, PNG/SVG export.",

@@ -155,6 +155,12 @@ mờ đi, có chú thích "A → B · nhãn · ghi chú". Enter chạy/dừng, �
 Không chọn gì thì flow "Tự động" đi từ client theo chiều mũi tên. Tab Thuộc tính (khi không chọn gì) có mục Flow: "AI gợi ý
 flow" đặt tên và chú thích từng bước, hoặc Shift + nhấp các kết nối theo thứ tự rồi "Lưu thành flow". Flow lưu trong file.
 
+**Camera dẫn đường** (nút tiêu điểm trên trình phát, bật sẵn và được nhớ): flow chạy như một bài hướng dẫn. Mở đầu là toàn
+cảnh sơ đồ, rồi camera bay vào từng bước sao cho hai đầu và mũi tên lấp đầy khoảng giữa thanh trình phát và phụ đề; bước
+kế tiếp ở xa thì lùi ra trên đường đi rồi mới tiến vào (smooth zoom của van Wijk & Nuij). Chấm chạy, lời đọc và bộ đếm giờ
+chờ camera tới nơi. Hết bước cuối thì lùi ra toàn cảnh; đóng trình phát thì trở về góc nhìn trước đó. Lăn chuột hoặc kéo
+canvas khi camera đang bay thì trả quyền điều khiển cho bạn; máy bật chế độ giảm chuyển động thì camera nhảy thẳng.
+
 Phụ đề và giọng đọc:
 - Nút **CC** hiện lời thuyết minh của từng bước thành phụ đề dưới canvas. Nút loa đọc thành tiếng; khi bật giọng, bước sau
   chờ đọc xong câu trước.
@@ -243,7 +249,14 @@ Tab **Thư mục** ở cột trái (chỉ khi chạy app trên máy hoặc trong
 
 ## VS Code
 
-`npm run build:vscode` tạo `vscode/xdev-draw.vsix`. Cài: `code --install-extension vscode/xdev-draw.vsix`.
+Cài **xDev Draw** (`xdev-asia.xdev-draw`) từ VS Code Marketplace hoặc Open VSX, hoặc tự build: `npm run build:vscode` tạo
+`vscode/xdev-draw.vsix`, cài bằng `code --install-extension vscode/xdev-draw.vsix`.
+
+Phát hành qua [.github/workflows/vscode.yml](.github/workflows/vscode.yml), cấu hình giống extension xDev AI: mỗi lần push
+và pull request đều build VSIX (artifact của lần chạy); tag `vX.Y.Z` trùng version trong `vscode/package.json` thì đẩy lên
+VS Code Marketplace (Trusted Publishing, không cần token), Open VSX (secret `OVSX_PAT`, không có thì dùng Trusted
+Publishing) và GitHub Release (release notes lấy từ mục của version đó trong `vscode/CHANGELOG.md`). Phát hành: tăng
+version, thêm mục changelog, commit, rồi `git tag vX.Y.Z && git push origin vX.Y.Z`.
 Mở `*.xdraw.json` là hiện editor (tự lưu vào file); `.drawio` mở bằng "Open With… › xDev Draw". Lệnh: "xDev Draw: New diagram",
 "xDev Draw: Draw the architecture of this workspace with AI". Extension chạy server bằng Node có sẵn của VS Code
 (`ELECTRON_RUN_AS_NODE`), thư mục làm việc là workspace, AI dùng CLI đã đăng nhập trên máy.
@@ -284,3 +297,7 @@ icon riêng cho một node.
 Space + kéo: di chuyển canvas · Ctrl + lăn chuột: zoom · Shift+1: vừa màn hình · nhấp đúp hoặc Enter: đổi tên ·
 Tab: thêm node nối tiếp · Ctrl+S: lưu · Ctrl+Shift+S: lưu thành · Ctrl+Z / Ctrl+Shift+Z · Ctrl+D: nhân bản · Delete: xóa ·
 phím mũi tên: nhích 1 px (Shift: 10 px).
+
+## License
+
+[Apache License 2.0](LICENSE).

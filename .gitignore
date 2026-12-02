@@ -11,3 +11,5 @@ deploy/secret*.yaml
 scripts/icons-raw
 vscode/app
 vscode/*.vsix
+vscode/LICENSE
+*.vsix

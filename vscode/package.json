@@ -4,8 +4,25 @@
   "description": "System-design diagrams in VS Code: draw by hand or with Claude and Codex, read from your workspace, export 4K.",
   "version": "0.1.0",
   "publisher": "xdev-asia",
-  "private": true,
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
+  "icon": "media/icon.png",
+  "homepage": "https://draw.xdev.asia",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xdev-asia/draw.git",
+    "directory": "vscode"
+  },
+  "bugs": {
+    "url": "https://github.com/xdev-asia/draw/issues"
+  },
+  "keywords": [
+    "diagram",
+    "architecture",
+    "system design",
+    "drawio",
+    "claude",
+    "codex"
+  ],
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -17,6 +34,14 @@
     "workspace"
   ],
   "main": "./extension.js",
+  "files": [
+    "extension.js",
+    "app/**",
+    "media/icon.png",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
   "activationEvents": [],
   "contributes": {
     "customEditors": [

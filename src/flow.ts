@@ -59,13 +59,31 @@ interface PlayerState {
   playing: boolean;
   /** Steps per second is 1 / (1.6 s / speed). */
   speed: number;
+  /** Guided camera: zoom into each step, back out to the whole diagram at the end (remembered). */
+  camera: boolean;
+  /** The camera is still flying to the step: its dot, its line and the timer wait. */
+  hold: boolean;
+  /** Played through to the last step (not paused by hand). */
+  finished: boolean;
   start(flowId?: string): void;
   stop(): void;
   go(step: number): void;
   setPlaying(p: boolean): void;
   setSpeed(s: number): void;
   setFlow(id: string): void;
+  setCamera(on: boolean): void;
+  setHold(hold: boolean): void;
+  finish(): void;
 }
+
+const CAMERA_KEY = 'xdev-draw:flow-camera';
+const cameraPref = () => {
+  try {
+    return localStorage.getItem(CAMERA_KEY) !== 'off';
+  } catch {
+    return true;
+  }
+};
 
 export const usePlayer = create<PlayerState>((set) => ({
   open: false,
@@ -73,23 +91,40 @@ export const usePlayer = create<PlayerState>((set) => ({
   step: 0,
   playing: false,
   speed: 1,
+  camera: cameraPref(),
+  hold: false,
+  finished: false,
   start(flowId) {
-    set((s) => ({ open: true, flowId: flowId ?? s.flowId, step: 0, playing: true }));
+    set((s) => ({ open: true, flowId: flowId ?? s.flowId, step: 0, playing: true, finished: false }));
   },
   stop() {
-    set({ open: false, playing: false });
+    set({ open: false, playing: false, hold: false, finished: false });
   },
   go(step) {
-    set({ step: Math.max(0, step) });
+    set({ step: Math.max(0, step), finished: false });
   },
   setPlaying(playing) {
-    set({ playing });
+    set(playing ? { playing, finished: false } : { playing });
   },
   setSpeed(speed) {
     set({ speed });
   },
   setFlow(flowId) {
-    set({ flowId, step: 0, playing: true });
+    set({ flowId, step: 0, playing: true, finished: false });
+  },
+  setCamera(camera) {
+    try {
+      localStorage.setItem(CAMERA_KEY, camera ? 'on' : 'off');
+    } catch {
+      /* remembered for this session only */
+    }
+    set(camera ? { camera } : { camera, hold: false });
+  },
+  setHold(hold) {
+    set({ hold });
+  },
+  finish() {
+    set({ playing: false, finished: true });
   },
 }));
 

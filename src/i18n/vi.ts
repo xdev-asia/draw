@@ -239,6 +239,7 @@ export const vi = {
   'style.iconUpload': 'Tải logo',
   'style.iconUploadHint': 'Logo PNG, JPG, WebP hoặc SVG được thu về 128 px và lưu ngay trong sơ đồ.',
   'style.iconColor': 'Màu icon',
+  'flow.camera': 'Camera dẫn đường: zoom vào từng bước, hết flow thì lùi ra toàn cảnh',
   'static.aiTitle': 'Bản web không có AI',
   'static.aiBody': 'AI của xdev-draw chạy bằng Claude Code hoặc Codex CLI đã đăng nhập trên máy bạn, nên cần cài bản chạy trên máy (một lệnh, tự chạy khi đăng nhập).',
   'static.works': 'Dùng ngay tại đây: vẽ tay, thư viện node và icon, Run flow với giọng của trình duyệt, mở .xdraw.json và .drawio, xuất PNG/SVG.',

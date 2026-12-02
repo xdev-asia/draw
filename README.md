@@ -168,6 +168,13 @@ are lit, the rest are dimmed, with a caption "A → B · label · note". Enter p
 nothing selected) has a Flows section: "Suggest flows with AI" names flows and writes a note per step, or Shift-click
 connections in order and "Save … as a flow". Flows are saved in the file.
 
+**Guided camera** (the focus button in the player, on by default and remembered): the flow plays like a product tour.
+It opens on the whole diagram, then flies into each step so both ends and the arrow fill the space between the player
+bar and the subtitles, zooming out on the way when the next step is far (van Wijk & Nuij smooth zoom). The dot, the
+line and the timer wait until the camera has landed. After the last step it zooms back out to the whole diagram, and
+closing the player returns to the view you had. A wheel or a pan during a move hands the view back to you; with
+reduced motion set in the system, the camera jumps instead of flying.
+
 Subtitles and narration:
 - **CC** shows each step's narration as a subtitle under the canvas. The speaker button reads it aloud; with the voice
   on, the next step waits for the current line to finish.
@@ -264,7 +271,15 @@ a documentation folder.
 
 ## VS Code
 
-`npm run build:vscode` builds `vscode/xdev-draw.vsix`. Install: `code --install-extension vscode/xdev-draw.vsix`.
+Install **xDev Draw** (`xdev-asia.xdev-draw`) from the VS Code Marketplace or Open VSX, or build it yourself:
+`npm run build:vscode` makes `vscode/xdev-draw.vsix`; install it with `code --install-extension vscode/xdev-draw.vsix`.
+
+Releases come from [.github/workflows/vscode.yml](.github/workflows/vscode.yml), set up like the xDev AI extension:
+every push and pull request builds the VSIX (an artifact of the run); a tag `vX.Y.Z` equal to the version in
+`vscode/package.json` also publishes it to the VS Code Marketplace (Trusted Publishing, no token), to Open VSX
+(`OVSX_PAT` secret, or Trusted Publishing without it) and to a GitHub Release whose notes come from that version's
+section of `vscode/CHANGELOG.md`. To release: bump the version, add its changelog section, commit, then
+`git tag vX.Y.Z && git push origin vX.Y.Z`.
 Opening `*.xdraw.json` shows the editor (saving into the file); open `.drawio` with "Open With… › xDev Draw". Commands:
 "xDev Draw: New diagram", "xDev Draw: Draw the architecture of this workspace with AI". The extension runs the server
 with VS Code's own Node (`ELECTRON_RUN_AS_NODE`); the drawing folder is the workspace and the AI uses the CLIs signed in
@@ -307,3 +322,7 @@ them. In the app, the icon picker's "Codex draws an icon" draws a one-off icon f
 Space + drag: pan · Ctrl + wheel: zoom · Shift+1: zoom to fit · double-click or Enter: rename ·
 Tab: add a connected node · Ctrl+S: save · Ctrl+Shift+S: save as · Ctrl+Z / Ctrl+Shift+Z · Ctrl+D: duplicate · Delete: delete ·
 arrow keys: nudge 1 px (Shift: 10 px).
+
+## License
+
+[Apache License 2.0](LICENSE).
